@@ -119,7 +119,6 @@ export default function App() {
               width={options.width}
               height={options.height}
               onMount={onMount}
-              backgroundAlpha={0}
               options={{ backgroundAlpha: 0 }}
             >
               <ReactReduxContext.Provider value={value}>

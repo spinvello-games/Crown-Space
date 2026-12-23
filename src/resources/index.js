@@ -19,7 +19,6 @@ export const manifest = {
     { name: 'win', path: 'sounds/win.mp3' },
   ],
   assets: {
-    gameWrapperBg: 'assets/gameWrapperBg.png',
     logo: 'assets/logo.png',
     loaderLogo: 'assets/loaderLogo.png',
     brand: 'assets/brand.png',
