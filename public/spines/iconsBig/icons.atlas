@@ -1,0 +1,453 @@
+icons.webp
+size:2020,1400
+filter:Linear,Linear
+scale:0.2
+Bell
+bounds:2,66,206,204
+offsets:1,6,211,212
+rotate:90
+BellB
+bounds:215,957,175,212
+offsets:14,49,206,305
+BellG
+bounds:332,320,196,193
+offsets:6,12,211,212
+rotate:90
+Cherry
+bounds:485,562,168,192
+offsets:14,20,196,231
+CherryB
+bounds:340,1187,136,211
+offsets:0,8,136,227
+CherryG
+bounds:638,20,155,176
+offsets:20,27,196,231
+Crown
+bounds:374,136,182,181
+offsets:12,11,205,205
+rotate:90
+CrownB
+bounds:392,987,150,198
+offsets:0,4,150,209
+CrownG
+bounds:655,583,170,172
+offsets:18,16,205,205
+Dolar
+bounds:2,699,155,224
+offsets:18,39,195,292
+DolarB
+bounds:2,1155,137,243
+offsets:0,15,137,263
+DolarG
+bounds:159,709,143,214
+offsets:24,45,195,292
+Grapes
+bounds:2,274,207,159
+offsets:36,23,279,207
+rotate:90
+GrapesB
+bounds:557,198,177,178
+offsets:0,23,177,226
+GrapesG
+bounds:492,793,192,147
+offsets:44,30,279,207
+rotate:90
+Lemons
+bounds:304,756,199,186
+offsets:32,28,263,241
+rotate:90
+LemonsB
+bounds:163,278,167,203
+offsets:0,21,167,245
+LemonsG
+bounds:544,1011,188,172
+offsets:37,36,263,241
+rotate:90
+Orange
+bounds:478,1201,197,187
+offsets:21,18,238,223
+rotate:90
+OrangeB
+bounds:208,73,164,203
+offsets:0,29,164,261
+OrangeG
+bounds:667,1214,184,173
+offsets:26,26,238,223
+rotate:90
+Plums
+bounds:1891,627,149,125
+offsets:27,19,203,163
+rotate:90
+PlumsB
+bounds:1419,7,117,143
+offsets:0,33,117,209
+PlumsG
+bounds:1693,15,135,112
+offsets:35,27,203,163
+rotate:90
+Seven
+bounds:641,834,148,175
+offsets:45,59,239,292
+SevenG
+bounds:641,834,148,175
+offsets:45,59,239,292
+SevenB
+bounds:202,507,127,200
+offsets:0,20,127,239
+Star
+bounds:527,378,182,179
+offsets:16,14,213,208
+rotate:90
+StarB
+bounds:331,518,152,197
+offsets:0,16,152,230
+StarG
+bounds:718,1040,172,169
+offsets:21,20,213,208
+rotate:90
+Watermellon
+bounds:2,925,228,211
+offsets:54,46,335,306
+rotate:90
+WatermellonB
+bounds:141,1171,197,227
+offsets:0,16,197,262
+WatermellonG
+bounds:2,483,214,198
+offsets:61,55,335,306
+rotate:90
+backfire 2/backfire 2_1
+bounds:164,1168,1,1
+backfire 2/backfire 2_2
+bounds:164,1168,1,1
+backfire 2/backfire 2_3
+bounds:164,1168,1,1
+backfire 2/backfire 2_4
+bounds:164,1168,1,1
+backfire 2/backfire 2_49
+bounds:164,1168,1,1
+backfire 2/backfire 2_5
+bounds:164,1168,1,1
+backfire 2/backfire 2_50
+bounds:164,1168,1,1
+backfire 2/backfire 2_51
+bounds:164,1168,1,1
+backfire 2/backfire 2_52
+bounds:164,1168,1,1
+backfire 2/backfire 2_53
+bounds:164,1168,1,1
+backfire 2/backfire 2_54
+bounds:164,1168,1,1
+backfire 2/backfire 2_55
+bounds:164,1168,1,1
+backfire 2/backfire 2_56
+bounds:164,1168,1,1
+backfire 2/backfire 2_57
+bounds:164,1168,1,1
+backfire 2/backfire 2_58
+bounds:164,1168,1,1
+backfire 2/backfire 2_6
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_1
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_2
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_3
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_4
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_49
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_5
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_50
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_51
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_52
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_53
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_54
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_55
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_56
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_57
+bounds:164,1168,1,1
+frontfire 2/frontfire 2_58
+bounds:164,1168,1,1
+backfire 2/backfire 2_10
+bounds:1800,620,154,88
+offsets:0,0,154,154
+rotate:90
+backfire 2/backfire 2_11
+bounds:1107,2,154,148
+offsets:0,0,154,154
+backfire 2/backfire 2_12
+bounds:842,1244,154,154
+backfire 2/backfire 2_13
+bounds:708,427,154,154
+backfire 2/backfire 2_14
+bounds:736,271,154,154
+backfire 2/backfire 2_15
+bounds:795,115,154,154
+backfire 2/backfire 2_16
+bounds:791,884,154,154
+backfire 2/backfire 2_17
+bounds:827,601,154,154
+backfire 2/backfire 2_18
+bounds:864,445,154,154
+backfire 2/backfire 2_19
+bounds:892,289,154,154
+backfire 2/backfire 2_20
+bounds:889,1088,154,154
+backfire 2/backfire 2_21
+bounds:998,1244,154,154
+backfire 2/backfire 2_22
+bounds:951,133,154,154
+backfire 2/backfire 2_23
+bounds:947,932,154,154
+backfire 2/backfire 2_24
+bounds:1045,1088,154,154
+backfire 2/backfire 2_25
+bounds:1154,1244,154,154
+backfire 2/backfire 2_26
+bounds:947,776,154,154
+backfire 2/backfire 2_27
+bounds:983,620,154,154
+backfire 2/backfire 2_28
+bounds:1020,464,154,154
+backfire 2/backfire 2_29
+bounds:1048,308,154,154
+backfire 2/backfire 2_30
+bounds:1107,152,154,154
+backfire 2/backfire 2_31
+bounds:1103,932,154,154
+backfire 2/backfire 2_32
+bounds:1201,1088,154,154
+backfire 2/backfire 2_33
+bounds:1310,1244,154,154
+backfire 2/backfire 2_34
+bounds:1103,776,154,154
+backfire 2/backfire 2_35
+bounds:1139,620,154,154
+backfire 2/backfire 2_36
+bounds:1176,464,154,154
+backfire 2/backfire 2_37
+bounds:1204,308,154,154
+backfire 2/backfire 2_38
+bounds:1263,152,154,153
+offsets:0,1,154,154
+rotate:90
+backfire 2/backfire 2_39
+bounds:1259,932,154,151
+offsets:0,3,154,154
+rotate:90
+backfire 2/backfire 2_40
+bounds:1263,2,154,148
+offsets:0,6,154,154
+backfire 2/backfire 2_41
+bounds:1357,1088,154,142
+offsets:0,12,154,154
+rotate:90
+backfire 2/backfire 2_42
+bounds:1538,14,153,136
+offsets:0,18,154,154
+backfire 2/backfire 2_43
+bounds:1891,778,152,126
+offsets:0,28,154,154
+rotate:90
+backfire 2/backfire 2_44
+bounds:1787,153,80,108
+offsets:0,29,154,154
+backfire 2/backfire 2_45
+bounds:1807,55,77,96
+offsets:0,41,154,154
+backfire 2/backfire 2_46
+bounds:641,757,75,94
+offsets:0,43,154,154
+rotate:90
+backfire 2/backfire 2_47
+bounds:235,4,67,89
+offsets:0,46,154,154
+rotate:90
+backfire 2/backfire 2_48
+bounds:2,2,62,75
+offsets:0,56,154,154
+rotate:90
+backfire 2/backfire 2_7
+bounds:141,1156,13,21
+offsets:141,2,154,154
+rotate:90
+backfire 2/backfire 2_8
+bounds:304,717,154,37
+offsets:0,0,154,154
+backfire 2/backfire 2_9
+bounds:79,5,154,59
+offsets:0,0,154,154
+frontfire 2/frontfire 2_10
+bounds:1915,932,154,103
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_11
+bounds:1853,357,154,112
+offsets:0,0,154,154
+frontfire 2/frontfire 2_12
+bounds:1734,308,154,117
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_13
+bounds:1878,1088,154,121
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_14
+bounds:1676,620,154,122
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_15
+bounds:1501,1088,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_16
+bounds:1259,776,154,127
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_17
+bounds:1295,620,154,127
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_18
+bounds:951,3,154,128
+offsets:0,0,154,154
+frontfire 2/frontfire 2_19
+bounds:482,5,154,129
+offsets:0,0,154,154
+frontfire 2/frontfire 2_20
+bounds:1466,1244,154,128
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_21
+bounds:1596,1244,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_22
+bounds:1332,464,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_23
+bounds:1753,1088,154,123
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_24
+bounds:791,757,154,125
+offsets:0,0,154,154
+frontfire 2/frontfire 2_25
+bounds:1388,776,154,125
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_26
+bounds:1424,620,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_27
+bounds:1515,776,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_28
+bounds:1539,932,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_29
+bounds:1890,471,154,121
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_30
+bounds:1709,464,154,120
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_31
+bounds:1627,1088,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_32
+bounds:1722,1244,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_33
+bounds:1412,932,154,125
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_34
+bounds:1360,308,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_35
+bounds:1848,1244,154,123
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_36
+bounds:1418,152,154,123
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_37
+bounds:1543,152,154,121
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_38
+bounds:1611,308,154,121
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_39
+bounds:1486,308,154,123
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_40
+bounds:1458,464,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_41
+bounds:1550,620,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_42
+bounds:1767,776,154,122
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_43
+bounds:1584,464,154,123
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_44
+bounds:1641,776,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_45
+bounds:1665,932,154,124
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_46
+bounds:1791,932,154,122
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_47
+bounds:1666,152,154,119
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_48
+bounds:795,4,154,109
+offsets:0,0,154,154
+frontfire 2/frontfire 2_6
+bounds:215,937,51,18
+offsets:101,0,154,154
+frontfire 2/frontfire 2_7
+bounds:326,25,154,46
+offsets:0,0,154,154
+frontfire 2/frontfire 2_8
+bounds:1886,107,154,77
+offsets:0,0,154,154
+rotate:90
+frontfire 2/frontfire 2_9
+bounds:1853,263,154,92
+offsets:0,0,154,154
