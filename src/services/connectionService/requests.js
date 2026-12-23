@@ -5,7 +5,9 @@ import {
   openPopup,
   setRefreshToken,
   setToken,
+  setGameResult,
 } from "../../controllers";
+import { generateMockSpin } from "../mockDataService";
 const { GameName, isDemo, PartnerId, OneTimeToken } = getQueryParams();
 
 export const handleFetchRefreshToken = ({ refreshToken, token }) => {
@@ -55,6 +57,15 @@ export const getInitialState = () => {
 };
 
 export const sendBet = ({ bet }) => {
+  const mockMode = new URLSearchParams(window.location.search).get('Mode') !== 'real';
+
+  if (mockMode) {
+    window.setTimeout(() => {
+      setGameResult(generateMockSpin(bet));
+    }, 650);
+    return;
+  }
+
   const payload = {
     ActionType: "Spin",
     Model: {
@@ -68,4 +79,9 @@ export const sendBet = ({ bet }) => {
   }
 
   invoke("GameAction", payload);
+};
+
+export const mockBet = ({ bet }) => {
+  const spinResult = generateMockSpin(bet);
+  setGameResult(spinResult);
 };

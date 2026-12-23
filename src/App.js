@@ -17,8 +17,12 @@ import { isMobileDevice } from './constants';
 import { openPopup, refreshToken } from './controllers';
 import OrientationChange from './components/OrientationChange';
 import { getQueryParams } from './helpers';
+import { setInitialState } from './controllers';
+import { getMockInitialState } from './services/mockDataService';
+
 const { isDemo } = getQueryParams();
 const params = new URLSearchParams(window.location.search);
+const mockMode = params.get('Mode') !== 'real';
 
 export const lang = params.get('Culture');
 console.log(lang);
@@ -35,6 +39,11 @@ const options = {
 
 const onMount = async app => {
   // globalThis.__PIXI_APP__ = app;
+
+  if (mockMode) {
+    setInitialState(getMockInitialState());
+    return;
+  }
 
   if (isDemo) {
     await initConnection({
