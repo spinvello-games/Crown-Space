@@ -10,6 +10,8 @@ export const buttonClickScaleTween = button => {
     .yoyo(true)
     .repeat(1)
     .onUpdate(({ scale }) => {
+      // a button can unmount while it is still animating
+      if (button.destroyed) return;
       button.scale.x = scale;
       button.scale.y = scale;
     })

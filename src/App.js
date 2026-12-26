@@ -119,7 +119,8 @@ export default function App() {
               width={options.width}
               height={options.height}
               onMount={onMount}
-              options={{ backgroundAlpha: 0 }}
+              // drawn at twice the stage size so it stays sharp on big and retina screens
+              options={{ backgroundAlpha: 0, resolution: 2 }}
             >
               <ReactReduxContext.Provider value={value}>
                 <GameWrapper />
