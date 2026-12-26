@@ -54,7 +54,7 @@ export const generateMockSpin = bet => {
   spinId++;
   mockBalance = Math.max(0, Number((mockBalance - bet).toFixed(2)));
 
-  const matrix = createMatrix();
+  const matrix = [[10, 1, 11], [10, 3, 7], [10, 5, 2], [6, 11, 9], [8, 7, 5]];
   const wins = [];
 
   for (let line = 1; line <= 20; line++) {

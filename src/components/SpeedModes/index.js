@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import { setReelsMovementSpeed } from '../../controllers/dispatcherFunctions';
 import { sound as PixiSound } from '@pixi/sound';
 
-const SpeedModes = () => {
+const SpeedModes = ({ x, y }) => {
   const speed = useSelector(state => state?.reelsMovementSpeed || 10);
   const rulesOpened = useSelector(state => state?.rulesOpened);
 
@@ -28,8 +28,8 @@ const SpeedModes = () => {
   return (
     <Container
       name="speed-modes"
-      x={isMobileDevice ? sceneWidth / 2 : sceneWidth / 2 + 20}
-      y={isMobileDevice ? -20 : sceneHeight - 130}
+      x={x ?? (isMobileDevice ? sceneWidth / 2 : sceneWidth / 2 + 20)}
+      y={y ?? (isMobileDevice ? -20 : sceneHeight - 130)}
       alpha={rulesOpened ? 0.5 : 1}
       scale={isMobileDevice ? 0.6 : 1.2}
       pointerdown={onClick}

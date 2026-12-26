@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { Container, Sprite, Text } from '@pixi/react';
+import { Container, Text } from '@pixi/react';
 import { useSelector } from 'react-redux';
 import { TextStyle } from 'pixi.js';
 
-import { manifest } from '../../../resources';
-import { buttonClickScaleTween } from '../../../helpers';
 import { sound as PixiSound } from '@pixi/sound';
 import {
   selectBetButtonData,
@@ -22,17 +20,20 @@ import {
 } from '../../../controllers';
 import { GAME_STATUSES, reelmovmentSpeed } from '../../../constants';
 import { StandardSpinManager } from '../../../services/spinManagerClass';
+import RoundButton from '../../BetBar/RoundButton';
+import { layout } from '../../BetBar/theme';
 
-const autoBetCountTextStyle = new TextStyle({
+const countTextStyle = new TextStyle({
   fontFamily: 'BarlowCondensedMedium',
-  fontSize: 16,
-  fill: 'black',
+  fontSize: 30,
+  fill: 'white',
+  stroke: 'black',
+  strokeThickness: 4,
 });
 
 const standartSpinManager = new StandardSpinManager();
 
 const BetButton = () => {
-  const ref = useRef();
   const timeoutRef = useRef(null);
 
   const {
@@ -67,7 +68,6 @@ const BetButton = () => {
         setAutoPlayStarted(true);
       }
 
-      buttonClickScaleTween(ref.current);
       if (!isBetButtonPressed) {
         setIsBetButtonPressed(true);
         handleBetButtonClick();
@@ -115,41 +115,25 @@ const BetButton = () => {
     };
   }, [autoPlayCount, autoPlayStarted, isSpinning, popupName]);
 
+  const showStop = isSpinning || autoPlayStarted;
+  const count = !!autoPlayCount && autoPlayStarted && (
+    <Text text={autoPlayCount} anchor={0.5} style={countTextStyle} />
+  );
+
   return (
-    <Container
-      name="bet-button"
-      ref={ref}
-      alpha={isStopped ? 0.5 : 1}
-      interactive={!isStopped}
-      pointerdown={isStopped ? null : handleBet}
-    >
-      <Sprite
-        anchor={0.5}
-        image={manifest.assets.betButtonBg}
-        name={'betButtonBg'}
-      />
-      <Container name="betButtonIcon" y={-5}>
-        {!isSpinning && !autoPlayStarted ? (
-          <Sprite
-            anchor={0.5}
-            image={manifest.assets.spinIcon}
-            name="spinIcon"
-          />
-        ) : (
-          <Sprite
-            anchor={0.5}
-            image={manifest.assets.stopIcon}
-            name="stopIcon"
-          />
-        )}
-        {!!autoPlayCount && autoPlayStarted && (
-          <Text
-            text={autoPlayCount}
-            anchor={0.5}
-            style={autoBetCountTextStyle}
-          />
-        )}
-      </Container>
+    <Container name="bet-button" x={layout.spin.x} y={layout.spin.y}>
+      <RoundButton
+        x={0}
+        y={0}
+        size={layout.spin.size}
+        kind="spin"
+        icon={showStop ? 'stop' : 'spin'}
+        alpha={isStopped ? 0.5 : 1}
+        disabled={isStopped}
+        onPress={handleBet}
+      >
+        {count}
+      </RoundButton>
     </Container>
   );
 };

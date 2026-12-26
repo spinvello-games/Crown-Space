@@ -1,5 +1,5 @@
 import { Container, Text } from '@pixi/react';
-import { isMobileDevice, sceneWidth } from '../../constants';
+import { layout } from '../BetBar/theme';
 import { useEffect, useRef } from 'react';
 import { Spine } from '../../services/elementTypes/spine';
 import { getAssetsFromPixiCache } from '../../services/loadAssets';
@@ -19,8 +19,6 @@ const textStyle = new TextStyle({
   fontSize: 16,
   fill: '#fff',
 });
-
-const scaleSize = isMobileDevice ? 1 : 1.3;
 
 const LastWinSection = () => {
   const { winLine, currency } = useSelector(state => {
@@ -49,10 +47,10 @@ const LastWinSection = () => {
 
   return (
     <Container
-      scale={scaleSize}
+      scale={layout.lineInfo.scale}
       name="win-line"
-      y={isMobileDevice ? 370 : 510}
-      x={isMobileDevice ? sceneWidth / 2 : 665}
+      y={layout.win.y + layout.win.height / 2}
+      x={layout.lineInfo.x}
     >
       <Container>
         <Text

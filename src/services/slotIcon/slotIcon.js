@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { iconStates } from '../../constants';
+import { iconStates, isMobileDevice } from '../../constants';
 import { IconsPool } from './iconsPool';
 import { Spine } from '../elementTypes/spine';
 import { getAssetsFromPixiCache } from '../loadAssets';
@@ -40,13 +40,14 @@ export class SlotIcon extends Container {
     const iconSpineData = getAssetsFromPixiCache(String(randomIconNumber));
 
     const spine = new Spine(iconSpineData.spineData);
-    spine.scale.set(0.5);
+    // symbol sizes follow the designs
+    spine.scale.set(isMobileDevice ? 0.5 : 0.575);
     this.x = options.styles.x;
     this.y = options.styles.y;
     this.addChild(spine);
     this.spinParent.addChild(this);
     // this.parent.addChild(this);
-    this.iconNumber = 1;
+    this.iconNumber = null;
     this.loop = false;
     this.spine = null;
     this.currentState = null;
@@ -74,6 +75,10 @@ export class SlotIcon extends Container {
 
     // this.children[0].show();
     this.children[0].changeTexture(this.iconNumber.toString());
+    // fit the win frame into a reel panel
+    const cell = this.children[0].skeleton.findBone('cell');
+    cell.data.scaleX = cell.scaleX = isMobileDevice ? 1.06 : 1.12;
+    cell.data.scaleY = cell.scaleY = isMobileDevice ? 1.13 : 1.18;
     // }
 
     const iconValue = getIconValueFromIconNumber(newNumber);
@@ -89,7 +94,7 @@ export class SlotIcon extends Container {
 
     this.children[0].play(
       iconStateAnimations[state],
-      state === iconStates.win,
+      state === iconStates.win || state === iconStates.idle,
       1,
       trackPlace
     );

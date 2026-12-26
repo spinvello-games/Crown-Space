@@ -8,6 +8,7 @@ import { Rectangle } from 'pixi.js';
 import AutoPlayPopup from '../components/Popups/AutoPlayPopup';
 import BigWinPopupsWrapper from '../components/Popups/BigWinPopupsWrapper';
 import ErrorPopup from '../components/Popups/ErrorPopup';
+import WebBetPopup from '../components/Popups/WebBetPopup';
 import { useEffect, useRef } from 'react';
 import SharedDataService from '../services/sharedDataService';
 
@@ -37,7 +38,10 @@ const PopupsWrapper = () => {
           image={manifest.assets.blur}
           width={sceneWidth}
           height={sceneHeight}
+          // the web bet grid closes on outside click without dimming the game
+          alpha={popupName === 'WebBetPopup' ? 0 : 1}
         />
+        {popupName === 'WebBetPopup' && <WebBetPopup />}
         {popupName === 'QuickBetsPopup' && <QuickBetsPopup />}
         {popupName === 'AutoPlayPopup' && <AutoPlayPopup />}
         {popupName === 'ErrorPopup' && <ErrorPopup />}
