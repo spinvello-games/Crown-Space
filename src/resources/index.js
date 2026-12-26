@@ -19,6 +19,7 @@ export const manifest = {
     { name: 'win', path: 'sounds/crownSpace/win.wav' },
   ],
   assets: {
+    alien: 'assets/alien.webp',
     iconsBg: 'assets/iconsBg.png',
     oneSymbolBg: 'assets/oneSymbolBg.png',
     reelGlow: 'assets/reelGlow.png',
