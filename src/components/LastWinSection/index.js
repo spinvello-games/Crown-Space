@@ -52,7 +52,8 @@ const LastWinSection = () => {
       y={layout.win.y + layout.win.height / 2}
       x={layout.lineInfo.x}
     >
-      <Container>
+      {/* 3, 4 and 5 symbol wins all stay centred */}
+      <Container x={winLine ? -10.5 * (winLine.count - 3) : 0}>
         <Text
           anchor={0.5}
           name="line"
@@ -65,7 +66,7 @@ const LastWinSection = () => {
         <Text
           anchor={0.5}
           name="win"
-          text={`${currency} ${winLine?.lineWinAmount}`}
+          text={`${winLine?.lineWinAmount} ${currency}`}
           resolution={2}
           style={textStyle}
           x={21 * winLine?.count}

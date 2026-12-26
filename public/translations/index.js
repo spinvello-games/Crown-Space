@@ -2,7 +2,7 @@ export const translations = {
   ru: {
     intro_title: 'Введение',
     intro_description:
-      'Слот Royal Crown — это игра с 5 барабанами и 20 фиксированными линиями. Слот состоит из 11 символов, один из которых является расширяющимся Wild, а два — Scatter. Все выигрышные комбинации оплачиваются слева направо, за исключением символов Scatter.',
+      'Слот Crown Space — это игра с 5 барабанами и 20 фиксированными линиями. Слот состоит из 11 символов, один из которых является расширяющимся Wild, а два — Scatter. Все выигрышные комбинации оплачиваются слева направо, за исключением символов Scatter.',
     bet_instructions_title: 'Как сделать ставку',
     bet_action:
       'Ставка делается нажатием кнопки «Старт» или любой из кнопок ставки.',
@@ -87,7 +87,7 @@ export const translations = {
   en: {
     intro_title: 'INTRODUCTION',
     intro_description:
-      'Royal Crown slot is a 5-reel, 20-line fixed game. The slot consists of 11 symbols - 1 of which is Expanding Wild and 2 are Scatters. All winning combinations are paid left to right, except for Scatters',
+      'Crown Space slot is a 5-reel, 20-line fixed game. The slot consists of 11 symbols - 1 of which is Expanding Wild and 2 are Scatters. All winning combinations are paid left to right, except for Scatters',
 
     bet_instructions_title: 'HOW TO BET',
     bet_action:

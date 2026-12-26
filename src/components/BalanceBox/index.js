@@ -20,9 +20,16 @@ const balanceStyle = new TextStyle({
   fontSize: isMobileDevice ? 17 : 24,
   fill: colors.text,
 });
-const winStyle = new TextStyle({
+// the win is shown big and centred above the line win
+const bigLabelStyle = new TextStyle({
   fontFamily: 'BarlowCondensedMedium',
-  fontSize: 18,
+  fontSize: isMobileDevice ? 12 : 14,
+  fill: colors.muted,
+  letterSpacing: 3,
+});
+const bigWinStyle = new TextStyle({
+  fontFamily: 'BarlowCondensedMedium',
+  fontSize: isMobileDevice ? 34 : 38,
   fill: colors.accent,
 });
 
@@ -45,9 +52,9 @@ const BalanceBox = () => {
   useEffect(() => {
     const winCoinSpineData = getAssetsFromPixiCache('winCoins');
     winCoinsRef.current = new Spine(winCoinSpineData.spineData);
-    winCoinsRef.current.x = -15;
     winCoinsRef.current.visible = false;
-    winSectionContRef.current.addChild(winCoinsRef.current);
+    // behind the centred value
+    winSectionContRef.current.addChildAt(winCoinsRef.current, 0);
   }, []);
   useEffect(() => {
     if (totalWin) {
@@ -57,7 +64,11 @@ const BalanceBox = () => {
     }
   }, [totalWin]);
   const win = totalWin || lastWin;
-  const { balance: place, win: bar, winText } = layout;
+  const { balance: place, winText } = layout;
+  const winLabel = getStr(totalWin ? 'total_win' : 'lastWin', lang);
+  const winValue = win
+    ? `${formatNumber(win, precision)} ${currencyCode}`
+    : '-';
 
   return (
     <Container name="balance-box">
@@ -74,7 +85,7 @@ const BalanceBox = () => {
           anchor={{ x: place.align, y: 0.5 }}
           y={isMobileDevice ? 6 : 9}
           style={balanceStyle}
-          text={`${currencyCode} ${formatNumber(balance, precision)}`}
+          text={`${formatNumber(balance, precision)} ${currencyCode}`}
           resolution={2}
         />
       </Container>
@@ -82,15 +93,17 @@ const BalanceBox = () => {
         ref={winSectionContRef}
         scale={winText.scale}
         x={winText.x}
-        y={bar.y + bar.height / 2}
+        y={winText.y}
         name="last-win"
       >
         <Text
-          anchor={{ x: 1, y: 0.5 }}
-          style={winStyle}
-          text={`${getStr(totalWin ? 'total_win' : 'lastWin', lang)}: ${win ? `${currencyCode} ${formatNumber(win, precision)}` : '-'}`}
+          anchor={0.5}
+          y={-24}
+          style={bigLabelStyle}
+          text={winLabel.toUpperCase()}
           resolution={2}
         />
+        <Text anchor={0.5} style={bigWinStyle} text={winValue} resolution={2} />
       </Container>
     </Container>
   );

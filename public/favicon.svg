@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c1d95"/>
+      <stop offset="1" stop-color="#0b0618"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1a8"/>
+      <stop offset="0.5" stop-color="#ffc52e"/>
+      <stop offset="1" stop-color="#d07800"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <!-- orbit: the back half goes behind the crown, the front half over it -->
+  <g fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round" transform="rotate(-14 32 39)">
+    <path d="M4 39a28 10 0 0 1 56 0"/>
+  </g>
+  <path d="M13 47 9 19l13 11 10-18 10 18 13-11-4 28z" fill="url(#gold)" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="13" y="50" width="38" height="6" rx="3" fill="url(#gold)"/>
+  <g fill="#fff1a8">
+    <circle cx="9" cy="18" r="3.5"/>
+    <circle cx="32" cy="11" r="4"/>
+    <circle cx="55" cy="18" r="3.5"/>
+  </g>
+  <g fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round" transform="rotate(-14 32 39)">
+    <path d="M60 39a28 10 0 0 1-56 0"/>
+  </g>
+</svg>

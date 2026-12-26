@@ -4,6 +4,7 @@ import * as TWEEN from '@tweenjs/tween.js';
 import { useSelector } from 'react-redux';
 import { initAssets } from '../controllers';
 import GameLoader from '../components/GameLoader';
+import { loaderColors } from '../components/GameLoader/theme';
 import { useEffect } from 'react';
 import { manifest } from '../resources';
 
@@ -17,7 +18,8 @@ const GameWrapper = () => {
   });
 
   const drawGraphic = graphic => {
-    graphic.beginFill('#000F45');
+    graphic.clear();
+    graphic.beginFill(loaderColors.background);
     graphic.drawRect(0, 0, window.innerWidth, window.innerHeight);
     graphic.endFill();
     return graphic;

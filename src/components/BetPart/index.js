@@ -7,11 +7,11 @@ import TurboButton from './TurboButton';
 import { colors, layout } from '../BetBar/theme';
 
 const drawPanel = g => {
-  const { x, y, width, height } = layout.panel;
+  const { x, y, width, height, radius = height / 2 } = layout.panel;
   g.clear();
   g.lineStyle(1.5, 0xffffff, 0.22);
   g.beginFill(colors.panel, 0.88);
-  g.drawRoundedRect(x, y, width, height, height / 2);
+  g.drawRoundedRect(x, y, width, height, radius);
   g.endFill();
 };
 

@@ -1,7 +1,8 @@
 import { Container, Sprite } from '@pixi/react';
 import { useMemo } from 'react';
-import { Texture } from 'pixi.js';
+import { BLEND_MODES, Texture } from 'pixi.js';
 import { isMobileDevice } from '../../constants';
+import { registerPanel } from '../../services/reelPanels';
 
 // one framed panel per reel, in scene pixels
 const board = isMobileDevice
@@ -101,21 +102,75 @@ const paintReel = () => {
   return Texture.from(canvas);
 };
 
+// the idle shine: the lit border and its glow outside, nothing inside
+const paintHalo = () => {
+  const { width, height, radius, border } = board;
+  const canvas = document.createElement('canvas');
+  canvas.width = (width + PAD * 2) * SHARP;
+  canvas.height = (height + PAD * 2) * SHARP;
+  const g = canvas.getContext('2d');
+  g.scale(SHARP, SHARP);
+  g.translate(PAD, PAD);
+
+  g.shadowColor = '#ffc83d';
+  g.shadowBlur = PAD * SHARP * 0.7;
+  g.lineWidth = border * 1.5;
+  g.strokeStyle = '#fff1a8';
+  g.beginPath();
+  g.roundRect(0, 0, width, height, radius);
+  g.stroke();
+  g.stroke(); // twice for a stronger glow
+
+  g.shadowBlur = 0;
+  g.globalCompositeOperation = 'destination-out';
+  g.beginPath();
+  g.roundRect(border, border, width - border * 2, height - border * 2, radius);
+  g.fill();
+
+  return Texture.from(canvas);
+};
+
 const Board = () => {
   const textures = useMemo(() => board.centers.map(paintReel), []);
+  const halo = useMemo(paintHalo, []);
 
   return (
     <Container name="board">
-      {board.centers.map((x, i) => (
-        <Sprite
-          key={x}
-          name={`reel_${i + 1}`}
-          texture={textures[i]}
-          x={x - board.width / 2 - PAD}
-          y={board.y - PAD}
-          scale={1 / SHARP}
-        />
-      ))}
+      {board.centers.map((x, i) => {
+        // anchored in the middle so the panel can scale around its centre
+        const place = {
+          texture: textures[i],
+          anchor: 0.5,
+          x,
+          y: board.y + board.height / 2,
+          scale: 1 / SHARP,
+        };
+        return (
+          <Container key={x}>
+            <Sprite
+              {...place}
+              name={`reel_${i + 1}`}
+              ref={sprite => registerPanel(i, 'frame', sprite)}
+            />
+            {/* a lit copy of the panel, faded in by the animations */}
+            <Sprite
+              {...place}
+              name={`reel_glow_${i + 1}`}
+              blendMode={BLEND_MODES.ADD}
+              alpha={0}
+              ref={sprite => registerPanel(i, 'glow', sprite)}
+            />
+            <Sprite
+              {...place}
+              texture={halo}
+              name={`reel_halo_${i + 1}`}
+              blendMode={BLEND_MODES.ADD}
+              alpha={0}
+              ref={sprite => registerPanel(i, 'halo', sprite)}
+            />
+          </Container>
+        );
+      })}
     </Container>
   );
 };

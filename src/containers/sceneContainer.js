@@ -11,10 +11,10 @@ import PopupsWrapper from '../wrappers/PopupsWrapper';
 import RuleWrapper from '../wrappers/RuleWrapper';
 import { isMobileDevice } from '../constants';
 
-// 89% around the horizontal centre, top edge kept at y 74
+// 83% around the horizontal centre, top edge kept at y 74
 const boardArea = isMobileDevice
   ? {}
-  : { scale: 0.89, x: 640 * 0.11, y: 74 - 72 * 0.89 };
+  : { scale: 0.83, x: 640 * 0.17, y: 74 - 72 * 0.83 };
 
 const SceneContainer = () => {
   return (

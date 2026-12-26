@@ -15,22 +15,23 @@ export const colors = {
 // scene positions of every control
 export const layout = isMobileDevice
   ? {
-      panel: { x: 10, y: 402, width: 355, height: 70 },
-      minus: { x: 46, y: 437, size: 48 },
-      bet: { x: 143, y: 437, width: 128, height: 48 },
-      plus: { x: 240, y: 437, size: 48 },
-      quick: { x: 321, y: 437, size: 48 },
-      spin: { x: 188, y: 540, size: 116 },
-      auto: { x: 70, y: 540, size: 58 },
-      turbo: { x: 306, y: 540, size: 58 },
-      menu: { x: 40, y: 628, size: 42 },
+      // console: stepper and buttons share one rounded panel
+      panel: { x: 10, y: 454, width: 355, height: 154, radius: 32 },
+      minus: { x: 102, y: 479, size: 36 },
+      bet: { x: 188, y: 479, width: 108, height: 36 },
+      plus: { x: 274, y: 479, size: 36 },
+      quick: { x: 343, y: 634, size: 42 },
+      spin: { x: 188, y: 554, size: 102 },
+      auto: { x: 92, y: 554, size: 44 },
+      turbo: { x: 284, y: 554, size: 44 },
+      menu: { x: 32, y: 634, size: 42 },
       close: { x: 344, y: 630, size: 40 },
-      balance: { x: 188, y: 628, align: 0.5 },
-      menuPanel: { x: 110, y: 572 },
-      quickPopup: { x: 188, bottom: 396, width: 351 },
-      win: { x: 8, y: 359, width: 359, height: 34 },
-      winText: { x: 355, scale: 0.85 },
-      lineInfo: { x: 125, scale: 0.85 },
+      balance: { x: 188, y: 634, align: 0.5 },
+      menuPanel: { x: 110, y: 578 },
+      quickPopup: { x: 188, bottom: 456, width: 351 },
+      win: { x: 38, y: 416, width: 299, height: 30 },
+      winText: { x: 188, y: 392, scale: 1 },
+      lineInfo: { x: 188, scale: 0.9 },
     }
   : {
       panel: { x: 90, y: 614, width: 1100, height: 92 },
@@ -46,7 +47,8 @@ export const layout = isMobileDevice
       close: { x: 1232, y: 665, size: 52 },
       menuPanel: { x: 214, y: 572 },
       quickPopup: { x: 617, bottom: 606, width: 440 },
-      win: { x: 330, y: 564, width: 620, height: 40 },
-      winText: { x: 928, scale: 1.2 },
-      lineInfo: { x: 505, scale: 1.2 },
+      // big win centred under the board, line win in the bar below it
+      win: { x: 390, y: 579, width: 500, height: 32 },
+      winText: { x: 640, y: 558, scale: 1 },
+      lineInfo: { x: 640, scale: 1.2 },
     };

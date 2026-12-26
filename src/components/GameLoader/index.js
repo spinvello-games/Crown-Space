@@ -1,51 +1,56 @@
 import React, { useCallback } from 'react';
-import { Container, Graphics, Sprite, Text } from '@pixi/react';
-import * as PIXI from 'pixi.js';
+import { Container, Graphics } from '@pixi/react';
 import { useSelector } from 'react-redux';
 import { isMobileDevice, sceneHeight, sceneWidth } from '../../constants';
-import { manifest } from '../../resources';
+import SpinVelloLogo from './SpinVelloLogo';
+import { loaderColors } from './theme';
 
-const PixiProgressBar = ({ x = 0, y = 0 }) => {
+const PixiProgressBar = () => {
   const progress = useSelector(state => state.loadingPercentage || 0);
-  const barWidth = isMobileDevice ? 300 : 400;
-  const barHeight = isMobileDevice ? 10 : 15;
+  const barWidth = isMobileDevice ? 260 : 400;
+  const barHeight = isMobileDevice ? 8 : 10;
+
+  const drawGlow = useCallback(g => {
+    g.clear();
+
+    // stacked transparent circles give a soft glow behind the logo
+    for (let i = 12; i > 0; i--) {
+      g.beginFill(loaderColors.glow, 0.025);
+      g.drawCircle(0, 0, i * (isMobileDevice ? 22 : 34));
+      g.endFill();
+    }
+  }, []);
 
   const drawBar = useCallback(
     g => {
       g.clear();
 
-      const xOffset = isMobileDevice ? 0 : 365;
+      const left = -barWidth / 2;
+      const radius = barHeight / 2;
 
-      g.lineStyle(2, '#FE1711');
-      g.beginFill('#000F45');
-      g.drawRoundedRect(xOffset, 0, barWidth, barHeight, 8);
+      g.beginFill(loaderColors.track);
+      g.drawRoundedRect(left, 0, barWidth, barHeight, radius);
       g.endFill();
 
-      // Filled portion with stroke
-      g.beginFill('#FE1711');
-      g.drawRoundedRect(xOffset, 0, (progress / 100) * barWidth, barHeight, 8);
-      g.endFill();
+      const filled = (Math.min(progress, 100) / 100) * barWidth;
+
+      if (filled > 0) {
+        g.beginFill(loaderColors.accent);
+        g.drawRoundedRect(left, 0, filled, barHeight, radius);
+        g.endFill();
+      }
+
+      g.lineStyle(1, loaderColors.accentAlt);
+      g.drawRoundedRect(left, 0, barWidth, barHeight, radius);
     },
-    [progress]
+    [progress, barWidth, barHeight]
   );
 
   return (
-    <Container x={isMobileDevice ? 35 : 100} y={sceneHeight / 2}>
-      <Sprite
-        image={manifest.assets.loaderLogo}
-        anchor={0.5}
-        scale={0.7}
-        x={sceneWidth / 2 - (isMobileDevice ? 30 : 60)}
-        y={-60}
-      />
-      <Graphics draw={drawBar} anchor={0.5} />
-      <Sprite
-        image={manifest.assets.brand}
-        anchor={0.5}
-        scale={0.8}
-        x={sceneWidth / 2 - (isMobileDevice ? 30 : 60)}
-        y={300}
-      />
+    <Container x={sceneWidth / 2} y={sceneHeight / 2}>
+      <Graphics draw={drawGlow} />
+      <SpinVelloLogo x={0} y={-20} fontSize={isMobileDevice ? 52 : 80} />
+      <Graphics draw={drawBar} y={70} />
     </Container>
   );
 };
