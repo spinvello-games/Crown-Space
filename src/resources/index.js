@@ -19,8 +19,6 @@ export const manifest = {
     { name: 'win', path: 'sounds/crownSpace/win.wav' },
   ],
   assets: {
-    loaderLogo: 'assets/loaderLogo.png',
-    brand: 'assets/brand.png',
     iconsBg: 'assets/iconsBg.png',
     oneSymbolBg: 'assets/oneSymbolBg.png',
     reelGlow: 'assets/reelGlow.png',

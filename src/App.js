@@ -38,7 +38,7 @@ const options = {
 };
 
 const onMount = async app => {
-  // globalThis.__PIXI_APP__ = app;
+  globalThis.__PIXI_APP__ = app;
 
   if (mockMode) {
     setInitialState(getMockInitialState());

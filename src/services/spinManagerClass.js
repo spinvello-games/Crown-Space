@@ -25,6 +25,7 @@ import {
   selectWinData,
 } from '../store/selectors';
 import SharedDataService from './sharedDataService';
+import { spinPanels, stopPanel } from './reelPanels';
 import { sound as PixiSound } from '@pixi/sound';
 
 let timeout = null;
@@ -74,6 +75,7 @@ export class StandardSpinManager {
     this.reset();
     setGameStatus(GAME_STATUSES.SPINNING);
     stopWin();
+    spinPanels();
 
     columns.forEach(column => {
       column.startSpin(spinDirection);
@@ -248,6 +250,7 @@ export class StandardSpinManager {
     if (numbers.includes(9)) {
       PixiSound.play('wild');
     }
+    stopPanel(reel.index);
     if (stopSequentially && isLastColumn) {
       const win = startWin(columns);
       setPendingDataToState();

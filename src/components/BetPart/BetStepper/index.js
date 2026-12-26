@@ -9,14 +9,14 @@ import { colors, layout } from '../../BetBar/theme';
 
 const labelStyle = new TextStyle({
   fontFamily: 'BarlowCondensedMedium',
-  fontSize: isMobileDevice ? 11 : 13,
+  fontSize: isMobileDevice ? 9 : 13,
   fill: colors.muted,
   letterSpacing: 2,
 });
 
 const valueStyle = new TextStyle({
   fontFamily: 'BarlowCondensedMedium',
-  fontSize: isMobileDevice ? 22 : 30,
+  fontSize: isMobileDevice ? 18 : 30,
   fill: colors.accent,
 });
 

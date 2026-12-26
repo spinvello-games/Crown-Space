@@ -3,7 +3,7 @@ export const gameInfoText = `
 
   <h2>Introduction</h2>
   <p>
-    Royal Crown slot is a 5-reel, 10-line fixed game. The slot consists of 11 symbols - 
+    Crown Space slot is a 5-reel, 10-line fixed game. The slot consists of 11 symbols - 
     1 of which is Expanding Wild and 2 are Scatters. All winning combinations are paid left to right, except for Scatters.
   </p>
 

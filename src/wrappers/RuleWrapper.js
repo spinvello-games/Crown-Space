@@ -1,85 +1,91 @@
 import { useState } from 'react';
-import { Container, Sprite, Text } from '@pixi/react';
-import { manifest } from '../resources';
+import { Container, Graphics, Sprite, Text } from '@pixi/react';
 import { TextStyle } from 'pixi.js';
 import { useSelector } from 'react-redux';
+import { manifest } from '../resources';
 import ScrollContainer from '../components/ScroolContainer';
-import { sceneHeight, sceneWidth } from '../constants';
+import { isMobileDevice, sceneHeight, sceneWidth } from '../constants';
 import GameInfo from '../components/Rules/GameInfo';
 import PayTable from '../components/Rules/PayTable';
-import { closePopup } from '../controllers';
+import { colors } from '../components/BetBar/theme';
+import { contentX } from '../components/Rules/theme';
 
-const defaultTextStyle = new TextStyle({
-  fill: '#fff',
-  fontFamily: 'BarlowCondensedMedium',
-  fontSize: 18,
-});
-const activeTextStyle = new TextStyle({
-  fill: '#FFA800',
-  fontFamily: 'BarlowCondensedMedium',
-  fontSize: 18,
-});
+const tabWidth = isMobileDevice ? 150 : 200;
+const tabHeight = isMobileDevice ? 38 : 46;
+const tabsTop = isMobileDevice ? 18 : 22;
+const listTop = tabsTop + tabHeight + 18;
+// stops above the close button
+const listHeight = sceneHeight - listTop - (isMobileDevice ? 66 : 80);
+
+const tabStyle = fill =>
+  new TextStyle({
+    fontFamily: 'BarlowCondensedMedium',
+    fontSize: isMobileDevice ? 16 : 20,
+    letterSpacing: 2,
+    fill,
+  });
+const idleStyle = tabStyle(colors.muted);
+const activeStyle = tabStyle(colors.onAccent);
+
+const tabs = ['GAME INFO', 'PAYTABLE'];
+
+const drawBackdrop = g => {
+  g.clear();
+  g.beginFill(colors.panelDark, 0.6);
+  g.drawRect(0, 0, sceneWidth, sceneHeight);
+  g.endFill();
+};
+
+const drawTabs = active => g => {
+  g.clear();
+  g.lineStyle(1.5, 0xffffff, 0.18);
+  g.beginFill(colors.panelDark, 0.9);
+  g.drawRoundedRect(-4, -4, tabWidth * 2 + 8, tabHeight + 8, tabHeight);
+  g.endFill();
+  g.lineStyle(0);
+  g.beginFill(colors.accent);
+  g.drawRoundedRect(active * tabWidth, 0, tabWidth, tabHeight, tabHeight / 2);
+  g.endFill();
+};
 
 const RuleWrapper = () => {
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(0);
   const ruleOpened = useSelector(state => state?.rulesOpened);
+
   return ruleOpened ? (
-    <Container>
+    <Container name="rules">
       <Sprite
         image={manifest.assets.mainBg}
         width={sceneWidth}
         height={sceneHeight}
       />
-      <Sprite
-        image={manifest.assets.blur}
-        width={sceneWidth}
-        height={sceneHeight}
-      />
-      <Container name="tabs" y={40}>
-        <Container
-          name="game-rule"
-          interactive
-          pointerdown={() => setActive(1)}
-          x={100}
-        >
-          <Sprite
-            image={
-              active === 1
-                ? manifest.assets.rulesActiveTab
-                : manifest.assets.rulesTab
-            }
-            anchor={0.5}
-          />
-          <Text
-            text="GAME INFO"
-            anchor={0.5}
-            style={active === 1 ? activeTextStyle : defaultTextStyle}
-          />
-        </Container>
-        <Container
-          name="paytable"
-          x={270}
-          interactive
-          pointerdown={() => setActive(2)}
-        >
-          <Sprite
-            image={
-              active === 2
-                ? manifest.assets.rulesActiveTab
-                : manifest.assets.rulesTab
-            }
-            anchor={0.5}
-          />
-          <Text
-            text="PAYTABLE"
-            anchor={0.5}
-            style={active === 2 ? activeTextStyle : defaultTextStyle}
-          />
-        </Container>
+      {/* static, so presses don't reach the game underneath */}
+      <Graphics draw={drawBackdrop} eventMode="static" />
+      <Container name="tabs" x={sceneWidth / 2 - tabWidth} y={tabsTop}>
+        <Graphics draw={drawTabs(active)} />
+        {tabs.map((title, i) => (
+          <Container key={title} x={i * tabWidth}>
+            <Text
+              anchor={0.5}
+              x={tabWidth / 2}
+              y={tabHeight / 2}
+              text={title}
+              style={active === i ? activeStyle : idleStyle}
+              resolution={2}
+              eventMode="static"
+              cursor="pointer"
+              pointerdown={() => setActive(i)}
+            />
+          </Container>
+        ))}
       </Container>
-      <Container nam="content" x={20} y={100}>
-        <ScrollContainer height={sceneHeight - 160} width={sceneWidth}>
-          {active === 1 ? <GameInfo /> : <PayTable />}
+      <Container name="content" y={listTop}>
+        <ScrollContainer
+          height={listHeight}
+          width={sceneWidth}
+          contentX={contentX}
+        >
+          {active === 0 ? <GameInfo /> : <PayTable />}
         </ScrollContainer>
       </Container>
     </Container>

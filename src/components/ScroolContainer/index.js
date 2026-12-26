@@ -2,7 +2,9 @@ import { Container, Graphics, useTick } from '@pixi/react';
 import { useRef, useEffect, useCallback } from 'react';
 import * as PIXI from 'pixi.js';
 
-function ScrollContainer({ width, height, scrollSpeed = 40, children }) {
+function ScrollContainer({ width, height, contentX = 0, children }) {
+  const barRef = useRef(null);
+  const rootRef = useRef(null);
   const maskRef = useRef(null);
   const contentRef = useRef(null);
   const scrollY = useRef(0);
@@ -20,6 +22,7 @@ function ScrollContainer({ width, height, scrollSpeed = 40, children }) {
   );
 
   useEffect(() => {
+    velocity.current = 0;
     scrollY.current = 0;
     contentRef.current.y = 0;
   }, [children]);
@@ -30,17 +33,23 @@ function ScrollContainer({ width, height, scrollSpeed = 40, children }) {
     }
   }, []);
 
+  // @pixi/react has no `wheel` prop, so subscribe on the container itself
+  useEffect(() => {
+    const root = rootRef.current;
+    const onWheel = e => {
+      // some browsers report the wheel in lines instead of pixels
+      const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      // velocity decays by 10% a frame, so this travels about `delta` pixels
+      velocity.current -= delta * 0.1;
+    };
+
+    root.on('wheel', onWheel);
+    return () => root.off('wheel', onWheel);
+  }, []);
+
   const applyScroll = y => {
     scrollY.current = y;
     if (contentRef.current) contentRef.current.y = y;
-  };
-
-  const onWheel = e => {
-    const content = contentRef.current;
-    if (!content) return;
-    const totalHeight = content.height;
-    if (totalHeight <= height) return;
-    velocity.current += -e.deltaY * (scrollSpeed / 10);
   };
 
   const onDown = e => {
@@ -65,10 +74,25 @@ function ScrollContainer({ width, height, scrollSpeed = 40, children }) {
     );
   };
 
+  const drawScrollbar = totalHeight => {
+    const bar = barRef.current;
+    if (!bar) return;
+    bar.clear();
+    if (totalHeight <= height) return;
+
+    const thumb = Math.max(40, (height * height) / totalHeight);
+    const top =
+      (-scrollY.current / (totalHeight - height)) * (height - thumb);
+    bar.beginFill(0xffffff, 0.3);
+    bar.drawRoundedRect(width - 8, top, 4, thumb, 2);
+    bar.endFill();
+  };
+
   useTick(() => {
     const content = contentRef.current;
     if (!content) return;
     const totalHeight = content.height;
+    drawScrollbar(totalHeight);
     if (totalHeight <= height) return;
     if (!drag.current.active) {
       scrollY.current += velocity.current;
@@ -83,17 +107,20 @@ function ScrollContainer({ width, height, scrollSpeed = 40, children }) {
 
   return (
     <Container
+      ref={rootRef}
       interactive={true}
       eventMode="static"
       hitArea={new PIXI.Rectangle(0, 0, width, height)}
-      wheel={onWheel}
       pointerdown={onDown}
       pointermove={onMove}
       pointerup={onUp}
       pointerupoutside={onUp}
     >
       <Graphics ref={maskRef} draw={drawMask} />
-      <Container ref={contentRef}>{children}</Container>
+      <Container ref={contentRef} x={contentX}>
+        {children}
+      </Container>
+      <Graphics ref={barRef} />
     </Container>
   );
 }
