@@ -2,7 +2,7 @@ import { isMobile } from 'pixi.js';
 
 export const isMobileDevice = isMobile.phone;
 export const sceneWidth = isMobileDevice ? 375 : 1280;
-export const sceneHeight = isMobileDevice ? 644 : 812;
+export const sceneHeight = isMobileDevice ? 667 : 720;
 
 export const iconStates = {
   idle: 'idle',

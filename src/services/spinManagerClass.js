@@ -240,15 +240,14 @@ export class StandardSpinManager {
     stoppedColumnsCount++;
     const isLastColumn = stoppedColumnsCount === columns.length;
 
-    PixiSound.play('reelStop', { volume: 5 });
-    reel._finalDrawIcons.forEach(icon => {
-      if (icon.iconNumber === 10 || icon.iconNumber === 11) {
-        PixiSound.play('scatter');
-      }
-      if (icon.iconNumber === 9) {
-        PixiSound.play('wild');
-      }
-    });
+    PixiSound.play('reelStop');
+    const numbers = reel._finalDrawIcons.map(icon => icon.iconNumber);
+    if (numbers.includes(10) || numbers.includes(11)) {
+      PixiSound.play('scatter');
+    }
+    if (numbers.includes(9)) {
+      PixiSound.play('wild');
+    }
     if (stopSequentially && isLastColumn) {
       const win = startWin(columns);
       setPendingDataToState();

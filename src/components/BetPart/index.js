@@ -1,31 +1,30 @@
-import { Container, Sprite, Text } from '@pixi/react';
-import { manifest } from '../../resources';
-import { isMobileDevice, sceneHeight, sceneWidth } from '../../constants';
+import { Container, Graphics } from '@pixi/react';
+import { useSelector } from 'react-redux';
 import BetButton from './BetButton';
 import AutoBetButton from './AutoBetButton';
-import BetSelectButton from './BetSelectButton';
-import QuickBets from './QuickBets';
-import { useSelector } from 'react-redux';
+import BetStepper from './BetStepper';
+import TurboButton from './TurboButton';
+import { colors, layout } from '../BetBar/theme';
+
+const drawPanel = g => {
+  const { x, y, width, height } = layout.panel;
+  g.clear();
+  g.lineStyle(1.5, 0xffffff, 0.22);
+  g.beginFill(colors.panel, 0.88);
+  g.drawRoundedRect(x, y, width, height, height / 2);
+  g.endFill();
+};
 
 const BetPart = () => {
   const popupName = useSelector(state => state.popup.name);
+
   return (
-    <Container
-      scale={1}
-      name="betpart"
-      y={isMobileDevice ? 545 : sceneHeight - 160}
-      interactive={!popupName}
-    >
-      <QuickBets />
-      <Container
-        scale={isMobileDevice ? 1 : 1.2}
-        name="bet-part"
-        x={isMobileDevice ? sceneWidth / 2 : sceneWidth / 2 + 20}
-      >
-        <AutoBetButton />
-        <BetButton />
-        <BetSelectButton />
-      </Container>
+    <Container name="betpart" interactive={!popupName}>
+      <Graphics draw={drawPanel} />
+      <BetStepper />
+      <TurboButton />
+      <AutoBetButton />
+      <BetButton />
     </Container>
   );
 };

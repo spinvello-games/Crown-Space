@@ -1,25 +1,41 @@
-import { Container, Text } from '@pixi/react';
+import { Container, Graphics, Text } from '@pixi/react';
 import { TextStyle } from 'pixi.js';
 import { useSelector } from 'react-redux';
 import { formatNumber, getStr } from '../../helpers';
-import { isMobileDevice, sceneHeight, sceneWidth } from '../../constants';
+import { isMobileDevice } from '../../constants';
 import { useEffect, useRef } from 'react';
 import { Spine } from '../../services/elementTypes/spine';
 import { getAssetsFromPixiCache } from '../../services/loadAssets';
 import { lang } from '../../App';
+import { colors, layout } from '../BetBar/theme';
 
-const text1 = new TextStyle({
+const labelStyle = new TextStyle({
   fontFamily: 'BarlowCondensedMedium',
-  fontSize: '11px',
-  fill: 'white',
+  fontSize: isMobileDevice ? 10 : 13,
+  fill: colors.muted,
+  letterSpacing: 2,
 });
-const text2 = new TextStyle({
+const balanceStyle = new TextStyle({
   fontFamily: 'BarlowCondensedMedium',
-  fontSize: '16px',
-  fill: 'white',
+  fontSize: isMobileDevice ? 17 : 24,
+  fill: colors.text,
+});
+const winStyle = new TextStyle({
+  fontFamily: 'BarlowCondensedMedium',
+  fontSize: 18,
+  fill: colors.accent,
 });
 
-const scaleSize = isMobileDevice ? 1 : 1.3;
+const drawWinBar = g => {
+  const { x, y, width, height } = layout.win;
+  g.clear();
+  g.lineStyle(1.5, 0xffffff, 0.2);
+  g.beginFill(colors.panelDark, 0.75);
+  g.drawRoundedRect(x, y, width, height, height / 2);
+  g.endFill();
+};
+
+// the win bar under the board and the balance of the bet panel
 const BalanceBox = () => {
   const winCoinsRef = useRef();
   const winSectionContRef = useRef();
@@ -40,39 +56,39 @@ const BalanceBox = () => {
       winCoinsRef.current.play('coinSplash', false);
     }
   }, [totalWin]);
+  const win = totalWin || lastWin;
+  const { balance: place, win: bar, winText } = layout;
+
   return (
-    <Container name="balance-box" y={isMobileDevice ? 405 : sceneHeight - 80}>
-      <Container scale={scaleSize} x={isMobileDevice ? 15 : 310} name="balance">
+    <Container name="balance-box">
+      <Graphics draw={drawWinBar} />
+      <Container x={place.x} y={place.y} name="balance">
         <Text
-          style={text1}
-          text={getStr('balance', lang)}
-          y={-12}
-          alpha={0.7}
+          anchor={{ x: place.align, y: 0.5 }}
+          y={isMobileDevice ? -10 : -13}
+          style={labelStyle}
+          text={getStr('balance', lang).toUpperCase()}
           resolution={2}
         />
         <Text
-          style={text2}
+          anchor={{ x: place.align, y: 0.5 }}
+          y={isMobileDevice ? 6 : 9}
+          style={balanceStyle}
           text={`${currencyCode} ${formatNumber(balance, precision)}`}
+          resolution={2}
         />
       </Container>
       <Container
         ref={winSectionContRef}
-        scale={scaleSize}
-        x={sceneWidth - (isMobileDevice ? 15 : 270)}
+        scale={winText.scale}
+        x={winText.x}
+        y={bar.y + bar.height / 2}
         name="last-win"
       >
         <Text
-          anchor={{ x: 1 }}
-          style={text1}
-          text={totalWin ? getStr('total_win', lang) : getStr('lastWin', lang)}
-          y={-12}
-          alpha={0.7}
-          resolution={2}
-        />
-        <Text
-          anchor={{ x: 1 }}
-          style={text2}
-          text={`${totalWin ? `${currencyCode} ${formatNumber(totalWin, precision)}` : lastWin ? `${currencyCode} ${formatNumber(lastWin, precision)}` : '-'}`}
+          anchor={{ x: 1, y: 0.5 }}
+          style={winStyle}
+          text={`${getStr(totalWin ? 'total_win' : 'lastWin', lang)}: ${win ? `${currencyCode} ${formatNumber(win, precision)}` : '-'}`}
           resolution={2}
         />
       </Container>

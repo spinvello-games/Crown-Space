@@ -33,7 +33,7 @@ const options = {
   autoScale: true,
   roundPixels: false,
   width: isMobileDevice ? 375 : 1280,
-  height: isMobileDevice ? 644 : 780,
+  height: isMobileDevice ? 667 : 720,
   backgroundColor: 0x00ff00,
 };
 

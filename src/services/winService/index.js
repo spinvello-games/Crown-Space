@@ -10,7 +10,6 @@ const boardWidth = 5;
 const boardHeight = 3;
 let iterations = 0;
 let nextLineTimeout = null;
-let changeStatusTimeOut = null;
 let interrupted = null;
 
 export const handleWins = async winDatas => {
@@ -22,23 +21,13 @@ export const handleWins = async winDatas => {
   const winPattern = paylinesData.paylines[winData.line];
   startRope(winPattern);
 
+  handleNoWin();
   for (let j = 0; j < winData.count; j++) {
     const icon = StandardSpinManager.getActualIcon(
       winPattern[j].col,
       winPattern[j].row
     );
-    if (!icon) continue;
-    if (icon) {
-      handleNoWin();
-      // if (changeStatusTimeOut) clearTimeout(changeStatusTimeOut);
-      changeStatusTimeOut = setTimeout(() => {
-        icon.changeState(iconStates.win);
-      }, 100);
-    } else {
-      icon._winData.listener = null;
-      icon._winData.resolver = null;
-      icon.changeState(iconStates.noWin);
-    }
+    icon?.changeState(iconStates.win);
   }
 
   await Promise.all(promises);
@@ -84,7 +73,7 @@ const handleNoWin = () => {
 const showAllWins = winDatas => {
   return new Promise(resolve => {
     // handleNoWin();
-    PixiSound.play('win', { volume: 4 });
+    PixiSound.play('win');
     for (let i = 0; i < winDatas.length; i++) {
       const winData = winDatas[i];
       if (winData.line === 0) {
@@ -128,7 +117,6 @@ export const startWin = columns => {
   return !!winDatas.length;
 };
 export const stopWin = () => {
-  clearTimeout(changeStatusTimeOut);
   clearTimeout(nextLineTimeout);
   interrupted = true;
 
@@ -152,7 +140,7 @@ const handleExpandWildAction = columns => {
     );
     if (winDatas?.length > 0) {
       if (isHasExpandWild) {
-        PixiSound.play('expandWild', { volume: 4 });
+        PixiSound.play('expandWild');
 
         expandingWilds.forEach((wild, index) => {
           if (wild === crownIconNum) {
