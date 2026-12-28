@@ -1,7 +1,8 @@
 import { Container, useTick } from '@pixi/react';
 import { useEffect, useRef } from 'react';
 import { Sprite, Texture } from 'pixi.js';
-import { isMobileDevice, sceneHeight, sceneWidth } from '../../constants';
+import { isMobileDevice, sceneWidth } from '../../constants';
+import { getView } from '../../services/viewport';
 
 const COUNT = isMobileDevice ? 2 : 4; // most stars seen at once
 const ANGLE = Math.PI * 0.72; // falling down and to the left
@@ -33,7 +34,10 @@ const makeStar = () => {
 
 // where a star starts: on the web the board hides the middle, so use the sides
 const startX = () => {
-  if (isMobileDevice) return random(80, sceneWidth + 120);
+  if (isMobileDevice) {
+    const { x, width } = getView();
+    return random(x + 80, x + width + 120);
+  }
   return Math.random() < 0.5
     ? random(90, 330)
     : random(sceneWidth - 120, sceneWidth + 150);
@@ -45,7 +49,8 @@ const launch = star => {
   star.life = random(55, 90);
   star.speed = random(7, 11);
   star.sprite.x = startX();
-  star.sprite.y = random(-40, sceneHeight * 0.45);
+  const { y, height } = getView();
+  star.sprite.y = random(y - 40, y + height * 0.45);
   star.sprite.scale.set(random(0.45, 0.9));
   star.sprite.alpha = 0;
 };

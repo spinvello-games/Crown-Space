@@ -1,6 +1,6 @@
 import { Container, Sprite } from '@pixi/react';
 import { manifest } from '../resources';
-import { sceneHeight, sceneWidth } from '../constants';
+import { useView } from '../services/viewport';
 import QuickBetsPopup from '../components/Popups/QuickBetsPopup';
 import { useSelector } from 'react-redux';
 import { closePopup } from '../controllers';
@@ -14,6 +14,7 @@ import SharedDataService from '../services/sharedDataService';
 
 const PopupsWrapper = () => {
   const popupBgLayerRef = useRef();
+  const view = useView();
   const popupName = useSelector(state => state.popup.name);
   useEffect(() => {
     SharedDataService.set('popupBg', popupBgLayerRef.current);
@@ -31,13 +32,15 @@ const PopupsWrapper = () => {
           pointerdown={e => {
             e.stopPropagation();
           }}
-          hitArea={new Rectangle(0, 0, sceneWidth, sceneHeight)}
+          hitArea={new Rectangle(view.x, view.y, view.width, view.height)}
         />
         <Sprite
           ref={popupBgLayerRef}
           image={manifest.assets.blur}
-          width={sceneWidth}
-          height={sceneHeight}
+          x={view.x}
+          y={view.y}
+          width={view.width}
+          height={view.height}
           // the web bet grid closes on outside click without dimming the game
           alpha={popupName === 'WebBetPopup' ? 0 : 1}
         />

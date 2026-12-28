@@ -20,7 +20,10 @@ export const initAssets = async () => {
     ...manifest.bitmap,
   };
   manifest.sounds.forEach((sound) => {
-    PixiSound.add(sound.name, sound.path);
+    PixiSound.add(sound.name, {
+      url: sound.path,
+      preload: Boolean(sound.preload),
+    });
   });
 
   await loadAssets(beforeLoadAsets);
@@ -100,8 +103,14 @@ export const setGameResult = (data) => {
   }
 };
 
+// Testing only: set to { winAmount, odd } to force a popup after every spin
+// odd picks the popup: 15 = Big, 30 = Mega, 75 = Epic, 150 = Crown,
+// 3000 and up = Max Win
+const TEST_BIG_WIN = null;
+
 export const setPendingDataToState = () => {
-  const { balance, winAmount, odd } = getState()?.pendingData || {};
+  const pendingData = getState()?.pendingData || {};
+  const { balance, winAmount, odd } = { ...pendingData, ...TEST_BIG_WIN };
 
   if (winAmount) {
     dispatch(actions.setTotalWin(winAmount));
