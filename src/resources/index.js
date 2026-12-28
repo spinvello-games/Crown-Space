@@ -9,7 +9,15 @@ export const manifest = {
   },
   sounds: [
     { name: 'background', path: 'sounds/background.mp3' },
-    { name: 'bigWin', path: 'sounds/bigWin.mp3' },
+    // preload: these must start on time, not after a download
+    { name: 'winBig', path: 'sounds/winPopups/winBig.mp3', preload: true },
+    { name: 'winMega', path: 'sounds/winPopups/winMega.mp3', preload: true },
+    { name: 'winEpic', path: 'sounds/winPopups/winEpic.mp3', preload: true },
+    { name: 'winCrown', path: 'sounds/winPopups/winCrown.mp3', preload: true },
+    { name: 'winMax', path: 'sounds/winPopups/winMax.mp3', preload: true },
+    { name: 'winRise', path: 'sounds/winPopups/winRise.mp3', preload: true },
+    { name: 'winUp', path: 'sounds/winPopups/winUp.mp3', preload: true },
+    { name: 'winEnd', path: 'sounds/winPopups/winEnd.mp3', preload: true },
     { name: 'buttonClick', path: 'sounds/buttonClick.mp3' },
     { name: 'expandWild', path: 'sounds/crownSpace/expandWild.wav' },
     { name: 'reelStop', path: 'sounds/crownSpace/reelStop.wav' },
@@ -20,6 +28,12 @@ export const manifest = {
   ],
   assets: {
     alien: 'assets/alien.webp',
+    // big win popups
+    winBig: 'assets/winPopups/winBig.webp',
+    winMega: 'assets/winPopups/winMega.webp',
+    winEpic: 'assets/winPopups/winEpic.webp',
+    winCrown: 'assets/winPopups/winCrown.webp',
+    winMax: 'assets/winPopups/winMax.webp',
     iconsBg: 'assets/iconsBg.png',
     oneSymbolBg: 'assets/oneSymbolBg.png',
     reelGlow: 'assets/reelGlow.png',
@@ -146,18 +160,6 @@ export const manifest = {
     11: {
       src: 'spines/crownIcons/scatter.json',
       spineAtlasFile: 'spines/crownIcons/icons.atlas',
-    },
-    bigWin: {
-      src: 'spines/popups/bigWin.json',
-      spineAtlasFile: 'spines/popups/popups.atlas',
-    },
-    niceWin: {
-      src: 'spines/popups/niceWin.json',
-      spineAtlasFile: 'spines/popups/popups.atlas',
-    },
-    fantasticWin: {
-      src: 'spines/popups/fantasticWin.json',
-      spineAtlasFile: 'spines/popups/popups.atlas',
     },
     winCoins: {
       src: 'spines/icons/coins.json',

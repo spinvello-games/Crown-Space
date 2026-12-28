@@ -9,6 +9,7 @@ import GameInfo from '../components/Rules/GameInfo';
 import PayTable from '../components/Rules/PayTable';
 import { colors } from '../components/BetBar/theme';
 import { contentX } from '../components/Rules/theme';
+import { useView } from '../services/viewport';
 
 const tabWidth = isMobileDevice ? 150 : 200;
 const tabHeight = isMobileDevice ? 38 : 46;
@@ -29,10 +30,10 @@ const activeStyle = tabStyle(colors.onAccent);
 
 const tabs = ['GAME INFO', 'PAYTABLE'];
 
-const drawBackdrop = g => {
+const drawBackdrop = view => g => {
   g.clear();
   g.beginFill(colors.panelDark, 0.6);
-  g.drawRect(0, 0, sceneWidth, sceneHeight);
+  g.drawRect(view.x, view.y, view.width, view.height);
   g.endFill();
 };
 
@@ -50,17 +51,20 @@ const drawTabs = active => g => {
 
 const RuleWrapper = () => {
   const [active, setActive] = useState(0);
+  const view = useView();
   const ruleOpened = useSelector(state => state?.rulesOpened);
 
   return ruleOpened ? (
     <Container name="rules">
       <Sprite
         image={manifest.assets.mainBg}
-        width={sceneWidth}
-        height={sceneHeight}
+        x={view.x}
+        y={view.y}
+        width={view.width}
+        height={view.height}
       />
       {/* static, so presses don't reach the game underneath */}
-      <Graphics draw={drawBackdrop} eventMode="static" />
+      <Graphics draw={drawBackdrop(view)} eventMode="static" />
       <Container name="tabs" x={sceneWidth / 2 - tabWidth} y={tabsTop}>
         <Graphics draw={drawTabs(active)} />
         {tabs.map((title, i) => (

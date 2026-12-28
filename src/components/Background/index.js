@@ -1,23 +1,25 @@
 import { Container, Sprite } from '@pixi/react';
 import { manifest } from '../../resources';
-import { isMobileDevice, sceneHeight, sceneWidth } from '../../constants';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Stars from './Stars';
 import { sound as PixiSound } from '@pixi/sound';
+import { useView } from '../../services/viewport';
+import { BitmapText } from 'pixi.js';
 
 const Background = () => {
+  const view = useView();
   useEffect(() => {
     PixiSound.play('background', { loop: true, volume: 0.2 });
   }, []);
   return (
-    <Container name="background-img">
-      {/* covers the scene without stretching the picture */}
+    <Container  name="background-img">
+      {/* covers the whole screen without stretching the picture */}
       <Sprite
         image={manifest.assets.mainBg}
         anchor={0.5}
-        x={sceneWidth / 2}
-        y={sceneHeight / 2}
-        scale={Math.max(sceneWidth / 1280, sceneHeight / 720)}
+        x={view.x + view.width / 2}
+        y={view.y + view.height / 2}
+        scale={Math.max(view.width / 1280, view.height / 720)}
       />
       <Stars />
     </Container>

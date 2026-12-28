@@ -2,9 +2,10 @@ import { Container, Sprite, Text } from '@pixi/react';
 import { closePopup, setAutoPlayCount, setBet } from '../../controllers';
 import { manifest } from '../../resources';
 import { TextStyle } from 'pixi.js';
-import { isMobileDevice, sceneHeight, sceneWidth } from '../../constants';
+import { isMobileDevice, sceneWidth } from '../../constants';
 import { useSelector } from 'react-redux';
 import { sound as PixiSound } from '@pixi/sound';
+import { useView } from '../../services/viewport';
 
 const autoPlayCounts = [10, 25, 50, 100, 250];
 const spriteWidth = 63;
@@ -30,9 +31,14 @@ const titleStyle = new TextStyle({
 const scaleSize = isMobileDevice ? 1 : 1.5;
 const AutoPlayPopup = () => {
   const selectedCount = useSelector(state => state?.autoPlay?.count);
+  const view = useView();
   return (
-    <Container scale={scaleSize} y={sceneHeight} x={sceneWidth / 2}>
-      <Sprite image={manifest.assets.popupBgBottom} anchor={{ y: 1, x: 0.5 }} />
+    <Container scale={scaleSize} y={view.y + view.height} x={sceneWidth / 2}>
+      <Sprite
+        image={manifest.assets.popupBgBottom}
+        anchor={{ y: 1, x: 0.5 }}
+        width={isMobileDevice ? view.width : 375}
+      />
       <Text
         text="AUTOPLAY ROUNDS"
         y={-110}

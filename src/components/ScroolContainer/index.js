@@ -54,7 +54,7 @@ function ScrollContainer({ width, height, contentX = 0, children }) {
 
   const onDown = e => {
     drag.current.active = true;
-    drag.current.startY = e.data.global.y;
+    drag.current.startY = e.data.getLocalPosition(rootRef.current).y;
     drag.current.startScroll = scrollY.current;
   };
 
@@ -68,7 +68,9 @@ function ScrollContainer({ width, height, contentX = 0, children }) {
     if (!content) return;
     const totalHeight = content.height;
     if (totalHeight <= height) return;
-    const dy = e.data.global.y - drag.current.startY;
+    // in scene units, as the stage is scaled to the screen
+    const dy =
+      e.data.getLocalPosition(rootRef.current).y - drag.current.startY;
     applyScroll(
       Math.min(0, Math.max(height - totalHeight, drag.current.startScroll + dy))
     );

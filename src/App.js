@@ -75,7 +75,7 @@ export default function App() {
   const ref = useRef();
 
   useEffect(() => {
-    initRendererService(ref.current.app, options, ref.current);
+    initRendererService(ref.current.app, options, ref.current.app.stage);
     initGameLoopManager(ref.current.app);
     initGameTimer(ref.current.app);
 
@@ -102,7 +102,8 @@ export default function App() {
   });
 
   return (
-    <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    // fixed to the visible screen: 100vh is taller than that on iPhone
+    <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
       <ReactReduxContext.Consumer>
         {value => (
           <div
