@@ -4,6 +4,7 @@ import BetPart from '../components/BetPart';
 import Footer from '../components/Footer';
 import Logo from '../components/Logo';
 import Background from '../components/Background';
+import Alien from '../components/Alien';
 import BalanceBox from '../components/BalanceBox';
 import LastWinSection from '../components/LastWinSection';
 import SpinContainer from './spinContainer';
@@ -20,6 +21,8 @@ const SceneContainer = () => {
   return (
     <Container name="scene-container">
       <Background />
+      {/* drawn here so it flies behind the logo and the reels */}
+      <Alien />
       <Logo />
       {/* on the web the board is smaller to leave room for the bars under it */}
       <Container name="board-area" {...boardArea}>

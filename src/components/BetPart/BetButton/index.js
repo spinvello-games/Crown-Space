@@ -81,6 +81,28 @@ const BetButton = () => {
     }
   };
 
+  const popupOrRulesOpen = useSelector(
+    state => Boolean(state.popup.name) || Boolean(state.rulesOpened)
+  );
+
+  // Space and Enter press the spin button; the ref keeps the listener current
+  const pressByKey = useRef(null);
+  pressByKey.current = () => {
+    if (!isStopped && !popupOrRulesOpen) handleBet();
+  };
+
+  useEffect(() => {
+    const onKeyDown = e => {
+      if (e.code !== 'Space' && e.key !== 'Enter') return;
+      e.preventDefault();
+      // holding the key down must not keep spinning
+      if (!e.repeat) pressByKey.current();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   useEffect(() => {
     const reelsMovementSpeed = selectReelsMovmentSpeed();
     const isFast = reelsMovementSpeed === reelmovmentSpeed.FAST;
