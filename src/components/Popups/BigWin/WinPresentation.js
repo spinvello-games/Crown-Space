@@ -6,6 +6,8 @@ import {
   Sprite,
   Ticker,
 } from 'pixi.js';
+import AnimatedPicture, { createStillPart } from './AnimatedPicture';
+import { CHARACTERS } from './characters';
 import { ART_SIZE, INTRO_SECONDS } from './tiers';
 import {
   coinTexture,
@@ -126,27 +128,29 @@ export default class WinPresentation extends Container {
     this.art = new Container();
     this.art.pivot.set(half, half);
 
-    const picture = new Sprite(texture);
-    picture.width = ART_SIZE;
-    picture.height = ART_SIZE;
-    this.art.addChild(picture);
+    this.picture = new AnimatedPicture(
+      tier.key,
+      source,
+      CHARACTERS[tier.key]
+    );
+    this.art.addChild(this.picture);
 
-    this.lights = tier.lights.map(([x, y]) => {
-      const light = createSprite(glowTexture(), {
+    this.lights = tier.lights.map(([x, y]) =>
+      createSprite(glowTexture(), {
         x,
         y,
         tint: 0xfff1b0,
         add: true,
         scale: 0.5,
-      });
-      this.art.addChild(light);
-      return light;
-    });
+      })
+    );
 
     this.layers = {};
     Object.entries(tier.layers).forEach(([name, points]) => {
       const layer = new Sprite(
-        layerTexture(`${tier.key}-${name}`, source, points)
+        layerTexture(`${tier.key}-${name}`, source, points, {
+          removed: name === 'title' ? tier.antennas : [],
+        })
       );
       const xs = points.map(([x]) => x);
       const ys = points.map(([, y]) => y);
@@ -156,6 +160,14 @@ export default class WinPresentation extends Container {
       layer.position.set(centerX, centerY);
       this.layers[name] = layer;
       this.art.addChild(layer);
+
+      // the antennas reach over the title but stay with the alien
+      if (name === 'title') {
+        this.antennas = tier.antennas.map((outline, i) =>
+          createStillPart(`${tier.key}-antenna${i}`, source, outline)
+        );
+        this.art.addChild(...this.antennas, ...this.lights);
+      }
     });
 
     this.buildNumber();
@@ -444,6 +456,7 @@ export default class WinPresentation extends Container {
     this.art.y = Math.sin(time * 2) * 9 * unit;
     this.art.rotation = Math.sin(time * 1.3) * 0.015;
     this.alpha = 1 - outro * outro;
+    this.picture.update(local);
 
     if (this.oldArt) {
       const swap = clamp(local / SWAP_SECONDS);
@@ -465,6 +478,10 @@ export default class WinPresentation extends Container {
 
     title.scale.set(1 + Math.max(0, slam) * 0.9 + 0.022 * beat + 0.12 * punch);
     title.alpha = clamp((local - 0.25) / 0.12);
+    // the title covers the whole alien while it flies in
+    this.antennas.forEach(antenna => {
+      antenna.alpha = clamp((1.3 - title.scale.x) / 0.1);
+    });
     plaque.scale.set(1.004 + (counting ? 0.012 * beat : 0) + 0.09 * punch);
     emblem?.scale.set(1.01 + 0.025 * (1 + Math.sin(time * 3.2)) + 0.14 * punch);
 

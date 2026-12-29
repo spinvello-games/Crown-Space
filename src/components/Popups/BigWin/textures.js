@@ -149,10 +149,20 @@ export const ringTexture = () =>
     ctx.stroke();
   });
 
+const WHOLE_ART = { x: 0, y: 0, width: ART_SIZE, height: ART_SIZE };
+
 // Cuts one part of the artwork (title, plaque...) into its own texture with a
-// soft edge, so it can be animated on top of the full picture.
-export const layerTexture = (key, source, points, feather = 10) =>
-  cached(key, ART_SIZE, ART_SIZE, ctx => {
+// soft edge, so it can be animated on top of the full picture. With a `box` the
+// texture holds only that part of the artwork. The `removed` shapes are painted
+// over: things that reach into the part but must not move with it.
+export const layerTexture = (
+  key,
+  source,
+  points,
+  { feather = 10, box = WHOLE_ART, removed = [] } = {}
+) =>
+  cached(key, box.width, box.height, ctx => {
+    ctx.translate(-box.x, -box.y);
     // A shadow cast from an off-canvas shape gives a blurred mask on every browser
     const offset = ART_SIZE * 2;
     ctx.shadowColor = '#000';
@@ -164,4 +174,98 @@ export const layerTexture = (key, source, points, feather = 10) =>
     ctx.shadowColor = 'transparent';
     ctx.globalCompositeOperation = 'source-in';
     ctx.drawImage(source, 0, 0, ART_SIZE, ART_SIZE);
+    removed.forEach(outline => removePart(ctx, { outline, slope: 0 }));
+  });
+
+const FILL_MARGIN = 3; // pixels around a removed part, for its soft outline
+const FILL_BORDER = 12; // pixels of clean picture needed around it
+const MAX_CLIMB = 10; // pixels
+
+// Whole pixels around a shape
+export const getBox = (points, margin) => {
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const x = Math.floor(Math.min(...xs) - margin);
+  const y = Math.floor(Math.min(...ys) - margin);
+  return {
+    x,
+    y,
+    width: Math.ceil(Math.max(...xs) + margin) - x,
+    height: Math.ceil(Math.max(...ys) + margin) - y,
+  };
+};
+
+// Paints over one part with the picture around it. Every pixel is mixed from
+// the nearest clean ones; sideways it follows `slope`, so that the edge of the
+// cockpit goes on straight behind the removed part. The `kept` shapes are neither
+// painted over nor used as a source.
+const removePart = (ctx, { outline, slope }, kept = []) => {
+  const box = getBox(outline, FILL_BORDER);
+  const { width, height } = box;
+  const getMask = (shapes, margin) => {
+    const maskCtx = createCanvas(width, height).getContext('2d');
+    maskCtx.translate(-box.x, -box.y);
+    maskCtx.lineWidth = margin * 2;
+    maskCtx.lineJoin = 'round';
+    shapes.forEach(points => {
+      tracePolygon(maskCtx, points);
+      maskCtx.fill();
+      maskCtx.stroke();
+    });
+    return maskCtx.getImageData(0, 0, width, height).data;
+  };
+  const removed = getMask([outline], FILL_MARGIN);
+  const solid = getMask(kept, 0.5);
+  const image = ctx.getImageData(box.x, box.y, width, height);
+  const source = image.data.slice();
+  const directions = [
+    [-1, -slope, 3],
+    [1, slope, 3],
+    [0, -1, 0.1],
+    [0, 1, 0.1],
+  ];
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = (y * width + x) * 4;
+      if (!removed[index + 3] || solid[index + 3] > 127) continue;
+
+      const sum = [0, 0, 0, 0];
+      let total = 0;
+      directions.forEach(([stepX, stepY, priority]) => {
+        let climb = 0; // goes up along the rim when it is in the way
+        for (let distance = 1; ; distance++) {
+          const px = x + stepX * distance;
+          let py = Math.round(y + stepY * distance) - climb;
+          if (px < 0 || py < 0 || px >= width || py >= height) return;
+          while (stepX && climb < MAX_CLIMB && solid[(py * width + px) * 4 + 3]) {
+            climb++;
+            py--;
+            if (py < 0) return;
+          }
+          const from = (py * width + px) * 4;
+          if (solid[from + 3]) return;
+          if (removed[from + 3]) continue;
+
+          const weight = priority / distance ** 2;
+          const alpha = source[from + 3];
+          for (let i = 0; i < 3; i++) sum[i] += source[from + i] * alpha * weight;
+          sum[3] += alpha * weight;
+          total += weight;
+          return;
+        }
+      });
+      if (!sum[3]) continue;
+      for (let i = 0; i < 3; i++) image.data[index + i] = sum[i] / sum[3];
+      image.data[index + 3] = sum[3] / total;
+    }
+  }
+  ctx.putImageData(image, box.x, box.y);
+};
+
+// The artwork without the given parts
+export const stillTexture = (key, source, parts, kept) =>
+  cached(key, ART_SIZE, ART_SIZE, ctx => {
+    ctx.drawImage(source, 0, 0, ART_SIZE, ART_SIZE);
+    parts.forEach(part => removePart(ctx, part, kept));
   });
