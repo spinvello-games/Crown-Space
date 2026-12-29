@@ -19,6 +19,7 @@ import OrientationChange from './components/OrientationChange';
 import { getQueryParams } from './helpers';
 import { setInitialState } from './controllers';
 import { getMockInitialState } from './services/mockDataService';
+import { initFrontendIntegration } from './services/frontendIntegrationService';
 
 const { isDemo } = getQueryParams();
 const params = new URLSearchParams(window.location.search);
@@ -73,6 +74,10 @@ const onMount = async app => {
 
 export default function App() {
   const ref = useRef();
+
+  useEffect(() => {
+    initFrontendIntegration()
+  }, []);
 
   useEffect(() => {
     initRendererService(ref.current.app, options, ref.current.app.stage);
