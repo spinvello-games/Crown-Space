@@ -49,7 +49,14 @@ export function calculateReelParams() {
 export const reelSpinningDurationBySpeed = {
   slow: 500,
   medium: 400,
-  fast: 300,
+  fast: 200,
+};
+// turbo: how the reels stop once the server has answered
+export const TURBO_STOP = {
+  speed: 70, // pixels per frame on the way to the result
+  bounce: 5, // pixels the symbols go past their place
+  reverseSteps: 2,
+  settleFrames: 2,
 };
 export const REEL_STOP_DELAYS_BY_SPEED = {
   slow: 300,

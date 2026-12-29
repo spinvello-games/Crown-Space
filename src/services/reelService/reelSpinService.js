@@ -1,6 +1,7 @@
 import { addToGameLoop, removeFromGameLoop } from '../gameUpdaterService';
 import EventsEmitter from '../../lib/eventsEmitter';
-import { iconStates } from '../../constants';
+import { iconStates, reelmovmentSpeed } from '../../constants';
+import { TURBO_STOP } from '../../constants/slotParams';
 import { Pool } from './pool';
 import { SlotIcon } from '../slotIcon/slotIcon';
 import {
@@ -14,7 +15,8 @@ import { easeInQuad } from '../../helpers';
 const START_SPEED = -5,
   START_LOOP_COUNT = 0,
   STOPPING_STEPS = 9,
-  REVERSE_STEPS = 9;
+  REVERSE_STEPS = 9,
+  SETTLE_FRAMES = 8;
 export class Reel extends EventsEmitter {
   constructor(
     index,
@@ -98,8 +100,8 @@ export class Reel extends EventsEmitter {
       //not allow it to pass behind reverse line
       const reverseLine =
         this._direction === 1
-          ? stopRowPosition + this.reverseLineOffset
-          : stopRowPosition - this.reverseLineOffset;
+          ? stopRowPosition + this._bounce
+          : stopRowPosition - this._bounce;
       if (
         this._direction === 1 &&
         this._reversing === false &&
@@ -129,7 +131,7 @@ export class Reel extends EventsEmitter {
 
         if (this._reverceLoops === this._reverseSteps) {
           this._moveSpeed = -1 * this._direction * easedT;
-        } else if (this._reverceLoops - 8 > this._reverseSteps) {
+        } else if (this._reverceLoops - this._settleFrames > this._reverseSteps) {
           this.finalActions();
         }
       }
@@ -163,7 +165,14 @@ export class Reel extends EventsEmitter {
 
       // console.log(this._stopping);
 
-      if (forced) this._reverseSteps = Math.floor(this._reverseSteps / 2);
+      if (forced && selectReelsMovmentSpeed() === reelmovmentSpeed.FAST) {
+        this._moveSpeed = TURBO_STOP.speed * this._direction;
+        this._bounce = TURBO_STOP.bounce;
+        this._reverseSteps = TURBO_STOP.reverseSteps;
+        this._settleFrames = TURBO_STOP.settleFrames;
+      } else if (forced) {
+        this._reverseSteps = Math.floor(this._reverseSteps / 2);
+      }
     }
   }
 
@@ -288,6 +297,8 @@ export class Reel extends EventsEmitter {
     this._finalDrawCardNumbers = [];
     this._finalDrawIcons = [];
     this._reverseSteps = REVERSE_STEPS;
+    this._settleFrames = SETTLE_FRAMES;
+    this._bounce = this.reverseLineOffset;
     this.nextIconNumber = null;
     this.isFinalIcon = false;
   }

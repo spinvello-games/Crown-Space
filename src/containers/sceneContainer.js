@@ -7,6 +7,7 @@ import Background from '../components/Background';
 import Alien from '../components/Alien';
 import BalanceBox from '../components/BalanceBox';
 import LastWinSection from '../components/LastWinSection';
+import ForceStopArea from '../components/ForceStopArea';
 import SpinContainer from './spinContainer';
 import PopupsWrapper from '../wrappers/PopupsWrapper';
 import RuleWrapper from '../wrappers/RuleWrapper';
@@ -29,6 +30,8 @@ const SceneContainer = () => {
         <Board />
         <SpinContainer />
       </Container>
+      {/* above the board, under every button and popup */}
+      <ForceStopArea />
       <BetPart />
       <BalanceBox />
       <LastWinSection />

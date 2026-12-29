@@ -99,6 +99,14 @@ export class StandardSpinManager {
     }
   }
 
+  // the player asked to stop: from the spin button or by a press on the screen
+  forceStop() {
+    setGameStatus(GAME_STATUSES.STOP);
+    PixiSound.play('buttonClick');
+    setIsForceStop(true);
+    this.stopSpin();
+  }
+
   stopSpin() {
     const reelMovementMode = selectReelsMovmentSpeed();
     const IsForceStop = selecIsForceStop();
@@ -222,7 +230,8 @@ export class StandardSpinManager {
       column.stopSpin(true);
     });
 
-    if (!winDatas?.length) {
+    // moving reels report the end themselves, see onColumnStop
+    if (!winDatas?.length && StandardSpinManager.areReelsStopped()) {
       if (timeout) clearTimeout(timeout);
       timeout = setTimeout(() => {
         setGameStatus(GAME_STATUSES.START);
@@ -266,7 +275,9 @@ export class StandardSpinManager {
       }
     } else if (forced && isLastColumn) {
       setPendingDataToState();
-      startWin(columns);
+      const win = startWin(columns);
+
+      if (!win) setGameStatus(GAME_STATUSES.START);
     }
   }
 

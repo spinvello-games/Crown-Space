@@ -3,14 +3,12 @@ import { Container, Text } from '@pixi/react';
 import { useSelector } from 'react-redux';
 import { TextStyle } from 'pixi.js';
 
-import { sound as PixiSound } from '@pixi/sound';
 import {
   selectBetButtonData,
   selectReelsMovmentSpeed,
 } from '../../../store/selectors';
 import {
   setIsBetButtonPressed,
-  setIsForceStop,
   setReelsMovementSpeed,
 } from '../../../controllers/dispatcherFunctions';
 import {
@@ -84,10 +82,7 @@ const BetButton = () => {
         standartSpinManager.startSpin();
       }
     } else if (isSpinning) {
-      setGameStatus(GAME_STATUSES.STOP);
-      PixiSound.play('buttonClick');
-      setIsForceStop(true);
-      standartSpinManager.stopSpin();
+      standartSpinManager.forceStop();
     }
   };
 
@@ -122,8 +117,10 @@ const BetButton = () => {
       timeoutRef.current = null;
     }
 
+    // not while the reels are being force stopped, that would place a bet
+    const isReady = !isSpinning && !isStopped;
     const canAutoPlay =
-      autoPlayStarted && autoPlayCount && !isSpinning && !popupName;
+      autoPlayStarted && autoPlayCount && isReady && !popupName;
 
     if (!canAutoPlay) return;
 
@@ -145,7 +142,7 @@ const BetButton = () => {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [autoPlayCount, autoPlayStarted, isSpinning, popupName]);
+  }, [autoPlayCount, autoPlayStarted, isSpinning, isStopped, popupName]);
 
   const handlePress = () => {
     // a press that starts or stops autoplay must not start hold spins
