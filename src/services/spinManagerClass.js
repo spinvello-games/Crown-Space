@@ -125,6 +125,10 @@ export class StandardSpinManager {
     }
   }
 
+  static areReelsStopped() {
+    return stoppedColumnsCount === columns.length;
+  }
+
   static getActualIcon(column, row) {
     return columns[column].getRowIcon(row);
   }

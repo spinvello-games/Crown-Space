@@ -1,4 +1,5 @@
 import store, { actions } from '../store';
+import { BIG_WIN_ODD } from '../constants';
 const { getState } = store;
 
 const { state } = getState();
@@ -17,6 +18,7 @@ export const selectWinData = () => {
   const { winData, expandingWilds, autoPlay } = getState();
   return { winDatas: winData, expandingWilds, autoPlay };
 };
+export const selectIsBigWin = () => getState().winOdd >= BIG_WIN_ODD;
 export const selecGameStatus = () => {
   const { gameStatus } = getState();
   return gameStatus;

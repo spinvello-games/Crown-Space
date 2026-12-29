@@ -178,5 +178,6 @@ When the “Autoplay” button is pressed, the game goes into automatic mode wit
     balance: 'Balance',
     lastWin: 'Last Win',
     total_win: 'Total Win',
+    hold_for_turbo: 'HOLD FOR TURBO',
   },
 };

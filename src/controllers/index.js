@@ -8,7 +8,7 @@ import {
 import { getQueryParams, toggleSound } from "../helpers";
 import SharedDataService from "../services/sharedDataService";
 import { sound as PixiSound } from "@pixi/sound";
-import { SOUND_KEY } from "../constants";
+import { BIG_WIN_ODD, SOUND_KEY } from "../constants";
 
 const { dispatch, getState } = store;
 let timeout = null;
@@ -115,7 +115,7 @@ export const setPendingDataToState = () => {
   if (winAmount) {
     dispatch(actions.setTotalWin(winAmount));
     setWinOdd(odd);
-    if (odd >= 15) {
+    if (odd >= BIG_WIN_ODD) {
       if (timeout) clearTimeout(timeout);
       timeout = setTimeout(() => {
         dispatch(actions.setPopupName("bigWin"));

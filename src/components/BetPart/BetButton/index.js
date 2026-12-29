@@ -11,6 +11,7 @@ import {
 import {
   setIsBetButtonPressed,
   setIsForceStop,
+  setReelsMovementSpeed,
 } from '../../../controllers/dispatcherFunctions';
 import {
   handleBetButtonClick,
@@ -22,6 +23,9 @@ import { GAME_STATUSES, reelmovmentSpeed } from '../../../constants';
 import { StandardSpinManager } from '../../../services/spinManagerClass';
 import RoundButton from '../../BetBar/RoundButton';
 import { layout } from '../../BetBar/theme';
+import useHold from './useHold';
+import HoldHint from './HoldHint';
+import SharedDataService from '../../../services/sharedDataService';
 
 const countTextStyle = new TextStyle({
   fontFamily: 'BarlowCondensedMedium',
@@ -31,10 +35,14 @@ const countTextStyle = new TextStyle({
   strokeThickness: 4,
 });
 
+// time to see the result before a held button spins again
+const HOLD_SPIN_PAUSE = 200;
+
 const standartSpinManager = new StandardSpinManager();
 
 const BetButton = () => {
   const timeoutRef = useRef(null);
+  const { isHolding, startHold } = useHold();
 
   const {
     isSpinning,
@@ -43,6 +51,8 @@ const BetButton = () => {
     gameStatus,
     autoPlayStarted,
     popupName,
+    bet,
+    balance,
   } = useSelector(state => {
     return {
       gameStatus: state.gameStatus,
@@ -137,7 +147,56 @@ const BetButton = () => {
     };
   }, [autoPlayCount, autoPlayStarted, isSpinning, popupName]);
 
+  const handlePress = () => {
+    // a press that starts or stops autoplay must not start hold spins
+    if (!autoPlayStarted && !autoPlayCount) startHold();
+    handleBet();
+  };
+
+  const canHoldSpin =
+    isHolding &&
+    gameStatus === GAME_STATUSES.START &&
+    !autoPlayCount &&
+    !popupOrRulesOpen &&
+    balance >= bet;
+
+  // holding turns turbo on, releasing brings back the player's own speed
+  useEffect(() => {
+    if (!isHolding) return;
+
+    const playerSpeed = selectReelsMovmentSpeed();
+    setReelsMovementSpeed(reelmovmentSpeed.FAST);
+    SharedDataService.set('isHoldSpin', true);
+    return () => {
+      setReelsMovementSpeed(playerSpeed);
+      SharedDataService.set('isHoldSpin', false);
+    };
+  }, [isHolding]);
+
+  // while the button is held, every finished spin starts the next one
+  useEffect(() => {
+    if (!canHoldSpin) return;
+
+    let holdTimeout = null;
+    const spin = () => {
+      setIsBetButtonPressed(true);
+      handleBetButtonClick();
+      standartSpinManager.startSpin();
+    };
+    // after a fast stop the status changes while the reels still move
+    const waitForReels = () => {
+      holdTimeout = StandardSpinManager.areReelsStopped()
+        ? setTimeout(spin, HOLD_SPIN_PAUSE)
+        : setTimeout(waitForReels, 30);
+    };
+    waitForReels();
+
+    return () => clearTimeout(holdTimeout);
+  }, [canHoldSpin]);
+
   const showStop = isSpinning || autoPlayStarted;
+  const showHoldHint =
+    gameStatus === GAME_STATUSES.START && !autoPlayCount && !isHolding;
   const count = !!autoPlayCount && autoPlayStarted && (
     <Text text={autoPlayCount} anchor={0.5} style={countTextStyle} />
   );
@@ -152,9 +211,10 @@ const BetButton = () => {
         icon={showStop ? 'stop' : 'spin'}
         alpha={isStopped ? 0.5 : 1}
         disabled={isStopped}
-        onPress={handleBet}
+        onPress={handlePress}
       >
         {count}
+        {showHoldHint && <HoldHint />}
       </RoundButton>
     </Container>
   );

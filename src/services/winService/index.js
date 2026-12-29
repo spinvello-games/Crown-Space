@@ -1,13 +1,24 @@
 import { paylinesData } from '../../../paylines';
 import { crownIconNum, GAME_STATUSES, iconStates } from '../../constants';
-import { selectgameDataMatrix, selectWinData } from '../../store/selectors';
+import {
+  selectgameDataMatrix,
+  selectIsBigWin,
+  selectWinData,
+} from '../../store/selectors';
 import { setGameStatus, setWinLineWithAmount } from '../../controllers';
 import { StandardSpinManager } from '../spinManagerClass';
 import { initRope, startRope, stopRope } from '../ropeService/rope';
 import { sound as PixiSound } from '@pixi/sound';
+import SharedDataService from '../sharedDataService';
 
 const boardWidth = 5;
 const boardHeight = 3;
+
+// how long a win stays highlighted while the spin button is held
+const HOLD_WIN_TIME = 500;
+// the big win popup opens 1500 ms after the reels stop, wait until it is there
+const HOLD_BIG_WIN_TIME = 1600;
+
 let iterations = 0;
 let nextLineTimeout = null;
 let interrupted = null;
@@ -70,28 +81,47 @@ const handleNoWin = () => {
   }
 };
 
+// highlights the symbols of every win at once
+const highlightAllWins = winDatas => {
+  const winIcons = [];
+
+  PixiSound.play('win');
+  for (let i = 0; i < winDatas.length; i++) {
+    const winData = winDatas[i];
+    if (winData.line === 0) {
+      handleScatterWin(winDatas);
+    }
+    const winPattern = paylinesData.paylines[winData.line];
+    for (let j = 0; j < winData.count; j++) {
+      const icon = StandardSpinManager.getActualIcon(
+        winPattern[j].col,
+        winPattern[j].row
+      );
+      winIcons.push(icon?.changeState(iconStates.win));
+    }
+  }
+
+  return winIcons;
+};
+
 const showAllWins = winDatas => {
   return new Promise(resolve => {
-    // handleNoWin();
-    PixiSound.play('win');
-    for (let i = 0; i < winDatas.length; i++) {
-      const winData = winDatas[i];
-      if (winData.line === 0) {
-        handleScatterWin(winDatas);
-      }
-      const winPattern = paylinesData.paylines[winData.line];
-      for (let j = 0; j < winData.count; j++) {
-        const icon = StandardSpinManager.getActualIcon(
-          winPattern[j].col,
-          winPattern[j].row
-        );
-        const winIcon = icon?.changeState(iconStates.win);
-        winIcon.addListener('complete', () => {
-          winIcon.clearListeners();
-          resolve();
-        });
-      }
-    }
+    highlightAllWins(winDatas).forEach(winIcon => {
+      winIcon.addListener('complete', () => {
+        winIcon.clearListeners();
+        resolve();
+      });
+    });
+  });
+};
+
+const isHoldSpin = () => SharedDataService.get('isHoldSpin');
+
+// no line by line show while the button is held, only the highlight
+const showHoldWin = winDatas => {
+  highlightAllWins(winDatas);
+  return new Promise(resolve => {
+    setTimeout(resolve, selectIsBigWin() ? HOLD_BIG_WIN_TIME : HOLD_WIN_TIME);
   });
 };
 
@@ -102,7 +132,14 @@ export const startWin = columns => {
     initRope();
   }
   handleExpandWildAction(columns).then(() => {
-    showAllWins(winDatas).then(() => {
+    const showWin = isHoldSpin() ? showHoldWin : showAllWins;
+    showWin(winDatas).then(() => {
+      // released in the meantime: show the lines as usual
+      if (showWin === showHoldWin && isHoldSpin()) {
+        setGameStatus(GAME_STATUSES.START);
+        return;
+      }
+
       interrupted = false;
       iterations = 0;
       if (winDatas?.length) {

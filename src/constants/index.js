@@ -72,4 +72,7 @@ export const GAME_STATUSES = {
   STOP: 'stop',
 };
 
+// from this multiplier up a win opens the big win popup
+export const BIG_WIN_ODD = 15;
+
 export const SOUND_KEY = 'soundEnabled';
