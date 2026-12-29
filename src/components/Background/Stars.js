@@ -34,13 +34,13 @@ const makeStar = () => {
 
 // where a star starts: on the web the board hides the middle, so use the sides
 const startX = () => {
+  const { x, width } = getView();
   if (isMobileDevice) {
-    const { x, width } = getView();
     return random(x + 80, x + width + 120);
   }
   return Math.random() < 0.5
-    ? random(90, 330)
-    : random(sceneWidth - 120, sceneWidth + 150);
+    ? random(x + 90, 330)
+    : random(sceneWidth - 120, x + width + 150);
 };
 
 const launch = star => {

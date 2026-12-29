@@ -3,7 +3,7 @@ import { isMobileDevice, sceneHeight, sceneWidth } from '../constants';
 import { setView } from './viewport';
 
 // space kept beside the design on phones, so the outer reel frames don't touch
-const SIDE_MARGIN = 8;
+const SIDE_MARGIN = isMobileDevice ? 8 : 0;
 
 export const renderers = [];
 export function initRendererService(app, gameRendererOptions, stage) {
@@ -58,45 +58,35 @@ export class Renderer {
 
   scale() {
     if (!this.canvas.parentElement || !this.autoScale) return;
-    const container = this.canvas.parentElement;
-    const { clientWidth: parentWidth, clientHeight: parentHeight } = container;
-    if (isMobileDevice) {
-      this.fill(parentWidth, parentHeight);
-      return;
-    }
-    const scaleFactor = Math.min(
-      parentWidth / this.width,
-      window.innerHeight / this.height
-    );
-    const w = Math.round(this.width * scaleFactor),
-      h = Math.round(this.height * scaleFactor);
-
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
+    const { clientWidth, clientHeight } = this.canvas.parentElement;
+    this.fill(clientWidth, clientHeight);
   }
 
   // the canvas covers the whole screen, the design is fitted and centred in it
   fill(width, height) {
     if (!width || !height) return;
-    this.renderer.resize(width, height);
-    this.canvas.style.width = `${width}px`;
-    this.canvas.style.height = `${height}px`;
 
     const scale = Math.min(
       width / (sceneWidth + SIDE_MARGIN * 2),
       height / sceneHeight
     );
-    const x = (width - sceneWidth * scale) / 2;
-    const y = (height - sceneHeight * scale) / 2;
-    this.root.scale.set(scale);
-    this.root.position.set(x, y);
-
-    setView({
-      x: -x / scale,
-      y: -y / scale,
+    const view = {
+      x: (sceneWidth - width / scale) / 2,
+      y: (sceneHeight - height / scale) / 2,
       width: width / scale,
       height: height / scale,
-    });
+    };
+
+    // Phones draw in screen pixels. The web draws in scene units and lets the
+    // browser stretch the canvas, so a big monitor is not more work to draw.
+    const drawScale = isMobileDevice ? scale : 1;
+    this.renderer.resize(view.width * drawScale, view.height * drawScale);
+    this.canvas.style.width = `${width}px`;
+    this.canvas.style.height = `${height}px`;
+    this.root.scale.set(drawScale);
+    this.root.position.set(-view.x * drawScale, -view.y * drawScale);
+
+    setView(view);
   }
 
   destroy() {
