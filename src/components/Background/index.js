@@ -9,7 +9,8 @@ import { BitmapText } from 'pixi.js';
 const Background = () => {
   const view = useView();
   useEffect(() => {
-    PixiSound.play('background', { loop: true, volume: 0.2 });
+    // the file repeats itself for half a second on both sides of the 60 second loop
+    PixiSound.play('background', { loop: true, volume: 0.2, start: 0.5, end: 60.5 });
   }, []);
   return (
     <Container  name="background-img">
