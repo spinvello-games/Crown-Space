@@ -8,7 +8,7 @@ export const manifest = {
     BarlowCondensedRegular: 'fonts/BarlowCondensedRegular.ttf',
   },
   sounds: [
-    { name: 'background', path: 'sounds/background.mp3' },
+    { name: 'background', path: 'sounds/crownSpace/background.mp3' },
     // preload: these must start on time, not after a download
     { name: 'winBig', path: 'sounds/winPopups/winBig.mp3', preload: true },
     { name: 'winMega', path: 'sounds/winPopups/winMega.mp3', preload: true },
@@ -18,11 +18,11 @@ export const manifest = {
     { name: 'winRise', path: 'sounds/winPopups/winRise.mp3', preload: true },
     { name: 'winUp', path: 'sounds/winPopups/winUp.mp3', preload: true },
     { name: 'winEnd', path: 'sounds/winPopups/winEnd.mp3', preload: true },
-    { name: 'buttonClick', path: 'sounds/buttonClick.mp3' },
+    { name: 'buttonClick', path: 'sounds/crownSpace/buttonClick.wav' },
     { name: 'expandWild', path: 'sounds/crownSpace/expandWild.wav' },
     { name: 'reelStop', path: 'sounds/crownSpace/reelStop.wav' },
     { name: 'scatter', path: 'sounds/crownSpace/scatter.wav' },
-    { name: 'spin', path: 'sounds/spin.mp3' },
+    { name: 'spin', path: 'sounds/crownSpace/spin.wav' },
     { name: 'wild', path: 'sounds/crownSpace/wild.wav' },
     { name: 'win', path: 'sounds/crownSpace/win.wav' },
   ],
