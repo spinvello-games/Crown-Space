@@ -15,8 +15,12 @@ export const selectReelsMovmentSpeed = () => {
   return reelsMovementSpeed;
 };
 export const selectWinData = () => {
-  const { winData, expandingWilds, autoPlay } = getState();
-  return { winDatas: winData, expandingWilds, autoPlay };
+  const { winData, expandingWilds } = getState();
+  return { winDatas: winData || [], expandingWilds: expandingWilds || [] };
+};
+export const selectIsAutoPlaying = () => {
+  const { autoPlay } = getState();
+  return Boolean(autoPlay?.started && autoPlay?.count);
 };
 export const selectIsBigWin = () => getState().winOdd >= BIG_WIN_ODD;
 export const selecGameStatus = () => {

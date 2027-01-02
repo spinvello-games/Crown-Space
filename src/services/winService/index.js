@@ -2,6 +2,7 @@ import { paylinesData } from '../../../paylines';
 import { crownIconNum, GAME_STATUSES, iconStates } from '../../constants';
 import {
   selectgameDataMatrix,
+  selectIsAutoPlaying,
   selectIsBigWin,
   selectWinData,
 } from '../../store/selectors';
@@ -21,58 +22,51 @@ const HOLD_BIG_WIN_TIME = 1600;
 
 let iterations = 0;
 let nextLineTimeout = null;
-let interrupted = null;
+// changes on every stopWin, so that an interrupted win show does not go on
+let winRun = 0;
 
-export const handleWins = async winDatas => {
-  const currentLineIndex = iterations % winDatas.length;
-  const promises = [];
-  const winData = winDatas[currentLineIndex];
+// scatters are not tied to a payline, so their positions come from the matrix
+const getScatterPattern = symbol => {
+  const { matrix } = selectgameDataMatrix();
+
+  return matrix.flatMap((reel, col) =>
+    reel.flatMap((iconNum, row) => (iconNum === symbol ? [{ col, row }] : []))
+  );
+};
+
+// line 0 is a scatter win
+const getWinPattern = ({ line, symbol }) =>
+  line === 0 ? getScatterPattern(symbol) : paylinesData.paylines[line];
+
+const highlightWin = winData =>
+  getWinPattern(winData)
+    .slice(0, winData.count)
+    .map(({ col, row }) =>
+      StandardSpinManager.getActualIcon(col, row)?.changeState(iconStates.win)
+    );
+
+export const handleWins = winDatas => {
+  const winData = winDatas[iterations % winDatas.length];
   setWinLineWithAmount(winData); // for show win line on board bottom
 
-  const winPattern = paylinesData.paylines[winData.line];
-  startRope(winPattern);
-
-  handleNoWin();
-  for (let j = 0; j < winData.count; j++) {
-    const icon = StandardSpinManager.getActualIcon(
-      winPattern[j].col,
-      winPattern[j].row
-    );
-    icon?.changeState(iconStates.win);
+  if (winData.line === 0) {
+    stopRope();
+  } else {
+    startRope(getWinPattern(winData));
   }
 
-  await Promise.all(promises);
-  if (interrupted) return;
+  handleNoWin();
+  highlightWin(winData);
+
   iterations++;
-  // if (winDatas.length > 1) {
   nextLineTimeout = setTimeout(() => {
     handleWins(winDatas);
   }, 1750);
-  // }
-};
-
-const handleScatterWin = winDatas => {
-  const { matrix } = selectgameDataMatrix();
-  const arr = [];
-
-  for (let i = 0; i < matrix.length; i++) {
-    const row = matrix[i];
-
-    for (let j = 0; j < row.length; j++) {
-      const iconNum = row[j];
-
-      if (iconNum === 10 || iconNum === 11) {
-        const icon = StandardSpinManager.getActualIcon(i, j);
-        arr.push({ row: j, col: i });
-      }
-    }
-  }
-  paylinesData.paylines[0] = arr;
 };
 
 const handleNoWin = () => {
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 5; j++) {
+  for (let i = 0; i < boardHeight; i++) {
+    for (let j = 0; j < boardWidth; j++) {
       const icon = StandardSpinManager.getActualIcon(j, i);
       if (icon) {
         icon.changeState(iconStates.noWin);
@@ -83,30 +77,16 @@ const handleNoWin = () => {
 
 // highlights the symbols of every win at once
 const highlightAllWins = winDatas => {
-  const winIcons = [];
-
   PixiSound.play('win');
-  for (let i = 0; i < winDatas.length; i++) {
-    const winData = winDatas[i];
-    if (winData.line === 0) {
-      handleScatterWin(winDatas);
-    }
-    const winPattern = paylinesData.paylines[winData.line];
-    for (let j = 0; j < winData.count; j++) {
-      const icon = StandardSpinManager.getActualIcon(
-        winPattern[j].col,
-        winPattern[j].row
-      );
-      winIcons.push(icon?.changeState(iconStates.win));
-    }
-  }
-
-  return winIcons;
+  return winDatas.flatMap(highlightWin);
 };
 
 const showAllWins = winDatas => {
   return new Promise(resolve => {
-    highlightAllWins(winDatas).forEach(winIcon => {
+    const winIcons = highlightAllWins(winDatas);
+    if (!winIcons.length) resolve();
+
+    winIcons.forEach(winIcon => {
       winIcon.addListener('complete', () => {
         winIcon.clearListeners();
         resolve();
@@ -117,6 +97,11 @@ const showAllWins = winDatas => {
 
 const isHoldSpin = () => SharedDataService.get('isHoldSpin');
 
+// autoplay and hold spin start the next spin by themselves, so they have to
+// leave time to see the result; a manual spin is never delayed
+export const shouldPauseOnResult = () =>
+  Boolean(isHoldSpin()) || selectIsAutoPlaying();
+
 // no line by line show while the button is held, only the highlight
 const showHoldWin = winDatas => {
   highlightAllWins(winDatas);
@@ -126,42 +111,54 @@ const showHoldWin = winDatas => {
 };
 
 export const startWin = columns => {
-  const { winDatas, autoPlay } = selectWinData();
-  if (winDatas.length) {
-    handleNoWin();
-    initRope();
-  }
+  const { winDatas } = selectWinData();
+  if (!winDatas.length) return false;
+
+  handleNoWin();
+  initRope();
+
+  const run = winRun;
+  const isPaused = shouldPauseOnResult();
+  // no spin until the expanding crowns are done
+  if (!isPaused) setGameStatus(GAME_STATUSES.STOP);
+
   handleExpandWildAction(columns).then(() => {
+    if (run !== winRun) return;
+    // from here on the next spin may interrupt the win show at any moment
+    if (!isPaused) setGameStatus(GAME_STATUSES.START);
+
     const showWin = isHoldSpin() ? showHoldWin : showAllWins;
     showWin(winDatas).then(() => {
+      if (run !== winRun) return;
+
       // released in the meantime: show the lines as usual
       if (showWin === showHoldWin && isHoldSpin()) {
         setGameStatus(GAME_STATUSES.START);
         return;
       }
 
-      interrupted = false;
       iterations = 0;
-      if (winDatas?.length) {
-        handleWins(winDatas);
-        setTimeout(() => {
-          setGameStatus(GAME_STATUSES.START);
-        }, 1750);
-      }
+      handleWins(winDatas);
+      if (!isPaused) return;
+
+      setTimeout(() => {
+        if (run === winRun) setGameStatus(GAME_STATUSES.START);
+      }, 1750);
     });
   });
 
-  return !!winDatas.length;
+  return true;
 };
-export const stopWin = () => {
-  clearTimeout(nextLineTimeout);
-  interrupted = true;
 
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 5; j++) {
+export const stopWin = () => {
+  winRun++;
+  clearTimeout(nextLineTimeout);
+
+  for (let i = 0; i < boardHeight; i++) {
+    for (let j = 0; j < boardWidth; j++) {
       const icon = StandardSpinManager.getActualIcon(j, i);
-      clearTimeout(nextLineTimeout);
       if (icon) {
+        icon.children[0].clearListeners();
         icon.changeState(iconStates.idle, 1);
       }
     }
@@ -169,35 +166,29 @@ export const stopWin = () => {
   stopRope();
 };
 
-const handleExpandWildAction = columns => {
-  return new Promise(resolve => {
-    const { winDatas, expandingWilds } = selectWinData();
-    const isHasExpandWild = Boolean(
-      expandingWilds.find(el => el === crownIconNum)
-    );
-    if (winDatas?.length > 0) {
-      if (isHasExpandWild) {
-        PixiSound.play('expandWild');
-
-        expandingWilds.forEach((wild, index) => {
-          if (wild === crownIconNum) {
-            const collumnIcons = columns[index]._finalDrawIcons;
-            collumnIcons.forEach(icon => {
-              if (icon.iconNumber !== crownIconNum) {
-                icon.children[0].play('appear');
-                icon.children[0].addListener('complete', () => {
-                  icon.changeIcon(crownIconNum);
-                  setTimeout(() => {
-                    resolve();
-                  }, 50);
-                });
-              }
-            });
-          }
-        });
-      } else {
-        resolve();
-      }
-    }
+const expandIcon = icon =>
+  new Promise(resolve => {
+    const spine = icon.children[0];
+    spine.play('appear');
+    spine.addListener('complete', () => {
+      spine.clearListeners();
+      icon.changeIcon(crownIconNum);
+      setTimeout(resolve, 50);
+    });
   });
+
+// resolves at once when there is nothing to expand
+const handleExpandWildAction = columns => {
+  const { expandingWilds } = selectWinData();
+  const iconsToExpand = expandingWilds.flatMap((wild, index) =>
+    wild === crownIconNum
+      ? columns[index]._finalDrawIcons.filter(
+          icon => icon.iconNumber !== crownIconNum
+        )
+      : []
+  );
+
+  if (iconsToExpand.length) PixiSound.play('expandWild');
+
+  return Promise.all(iconsToExpand.map(expandIcon));
 };

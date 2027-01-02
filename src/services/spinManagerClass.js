@@ -16,7 +16,7 @@ import {
 } from '../controllers/dispatcherFunctions';
 import { Reel } from './reelService/reelSpinService';
 import { SpinIconNumberProvider } from './reelService/spinIconNumberProvider';
-import { startWin, stopWin } from './winService';
+import { shouldPauseOnResult, startWin, stopWin } from './winService';
 import { removeFromGameTimer, Timer } from './timer';
 import {
   selecGameStatus,
@@ -265,13 +265,17 @@ export class StandardSpinManager {
     }
     stopPanel(reel.index);
     if (stopSequentially && isLastColumn) {
-      const win = startWin(columns);
       setPendingDataToState();
       setIsBetButtonPressed(false);
+      const win = startWin(columns);
 
       if (!win) {
         if (timeout) clearTimeout(timeout);
-        timeout = setTimeout(() => setGameStatus(GAME_STATUSES.START), 800);
+        if (shouldPauseOnResult()) {
+          timeout = setTimeout(() => setGameStatus(GAME_STATUSES.START), 800);
+        } else {
+          setGameStatus(GAME_STATUSES.START);
+        }
       }
     } else if (forced && isLastColumn) {
       setPendingDataToState();
