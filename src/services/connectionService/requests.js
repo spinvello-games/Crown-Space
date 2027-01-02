@@ -8,6 +8,8 @@ import {
   setGameResult,
 } from "../../controllers";
 import { generateMockSpin } from "../mockDataService";
+import { selectReelsMovmentSpeed } from "../../store/selectors";
+import { reelmovmentSpeed } from "../../constants";
 const { GameName, isDemo, PartnerId, OneTimeToken } = getQueryParams();
 
 export const handleFetchRefreshToken = ({ refreshToken, token }) => {
@@ -60,9 +62,13 @@ export const sendBet = ({ bet }) => {
   const mockMode = new URLSearchParams(window.location.search).get('Mode') !== 'real';
 
   if (mockMode) {
-    window.setTimeout(() => {
-      setGameResult(generateMockSpin(bet));
-    }, 650);
+    const isTurbo = selectReelsMovmentSpeed() === reelmovmentSpeed.FAST;
+    window.setTimeout(
+      () => {
+        setGameResult(generateMockSpin(bet));
+      },
+      isTurbo ? 100 : 650
+    );
     return;
   }
 

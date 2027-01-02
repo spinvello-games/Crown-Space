@@ -1,5 +1,4 @@
 import * as PIXI from 'pixi.js';
-import { AnimatedSprite } from 'pixi.js';
 import { getAssetsFromPixiCache } from '../loadAssets';
 import { addToGameLoop, removeFromGameLoop } from '../gameUpdaterService';
 import SharedDataService from '../sharedDataService';
@@ -11,7 +10,6 @@ let frames = [];
 let framesCount = 0;
 
 let ropeElement = null;
-let spriteElement = null;
 
 let currentFrameIndex = 0;
 let loopTick = 0;
@@ -19,25 +17,9 @@ let loopTick = 0;
 /* ================= INIT ================= */
 
 export function initRope() {
-  initFrames();
-  initSprite();
-}
-
-function initFrames() {
   const textures = getAssetsFromPixiCache('rope')?.textures;
   frames = textures ? Object.values(textures) : [];
   framesCount = frames.length;
-}
-
-function initSprite() {
-  if (!framesCount) return;
-
-  spriteElement = new AnimatedSprite(frames);
-  spriteElement.animationSpeed = 0.44;
-  spriteElement.anchor.y = 0.5;
-  spriteElement.loop = false;
-  spriteElement.onComplete = onFinish;
-  spriteElement.visible = false;
 }
 
 export function startRope(winPattern) {
@@ -56,11 +38,6 @@ export function startRope(winPattern) {
 }
 
 export function stopRope() {
-  stopRopeElement();
-  onFinish();
-}
-
-function stopRopeElement() {
   removeFromGameLoop(animateRope);
 
   if (ropeElement) {
@@ -77,8 +54,7 @@ function animateRope() {
   }
 
   if (currentFrameIndex >= framesCount) {
-    stopRopeElement();
-    onFinish();
+    stopRope();
     return;
   }
 
@@ -185,8 +161,4 @@ function spaceEvenly(path) {
   result.push(path[path.length - 1]);
 
   return result;
-}
-
-function onFinish() {
-  if (spriteElement) spriteElement.visible = false;
 }

@@ -170,6 +170,9 @@ export class Reel extends EventsEmitter {
         this._bounce = TURBO_STOP.bounce;
         this._reverseSteps = TURBO_STOP.reverseSteps;
         this._settleFrames = TURBO_STOP.settleFrames;
+        // a turbo spin is shorter than the take-off easing, cut it off
+        this.hasEasedIn = true;
+        this._spinLoopCounter = Math.max(this._spinLoopCounter, 1);
       } else if (forced) {
         this._reverseSteps = Math.floor(this._reverseSteps / 2);
       }
